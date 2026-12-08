@@ -100,7 +100,8 @@ storage (Firebase, Supabase, or a JSON file). Everything else reads from the `S`
 Your photos and text are encrypted with your password before they go into the repo. Anyone can download the
 files, but only someone with the password can read them.
 
-1. In this folder, run the encrypt tool (use the same password you use locally):
+1. Double-click **Encrypt for GitHub.cmd** and type the password you want for the online site. It is held only
+   in that terminal session and never saved to a file. Or run it yourself:
    PowerShell: `$env:AAYUSHYA_PASSWORD = 'your password'; node tools/encrypt-static.mjs`
    (macOS/Linux: `AAYUSHYA_PASSWORD='your password' node tools/encrypt-static.mjs`)
 2. Commit the `private/` folder and push. `data/` stays ignored — it is never published.
