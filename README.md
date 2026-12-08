@@ -100,18 +100,20 @@ storage (Firebase, Supabase, or a JSON file). Everything else reads from the `S`
 Your photos and text are encrypted with your password before they go into the repo. Anyone can download the
 files, but only someone with the password can read them.
 
-1. Double-click **Encrypt for GitHub.cmd** and type the password you want for the online site. It is held only
-   in that terminal session and never saved to a file. Or run it yourself:
-   PowerShell: `$env:AAYUSHYA_PASSWORD = 'your password'; node tools/encrypt-static.mjs`
-   (macOS/Linux: `AAYUSHYA_PASSWORD='your password' node tools/encrypt-static.mjs`)
-2. Commit the `private/` folder and push. `data/` stays ignored — it is never published.
-3. GitHub: Settings > Pages > Deploy from branch > main, root.
+1. Double-click **Publish to GitHub.cmd**, type the password for the online site, and it encrypts your content
+   and pushes it to GitHub in one go. The password is held only in that terminal session and never saved to a file.
+   (Use **Encrypt for GitHub.cmd** if you only want to encrypt without pushing.)
+2. `data/` stays ignored — it is never published.
+3. GitHub: Settings > Pages > Deploy from branch > master, root.
 4. Open the site, tap anywhere, type your password. Photos and text decrypt in the browser.
 
-After each edit in the Private room, re-run the tool and push to refresh the published copy. The online copy is
-view-only — editing still happens on your computer. If you forget the password, the published copy cannot be recovered.
+After each edit in the Private room, double-click **Publish to GitHub.cmd** again to refresh the published copy.
+The online copy is view-only — editing still happens on your computer. If you forget the password, the published
+copy cannot be recovered.
 
 ## Going online (GitHub Pages + Supabase)
+
+These Supabase files are kept on this computer only and are not part of the GitHub repo.
 
 1. **Supabase project.** Create a free account at supabase.com and a new project (region: Mumbai is closest).
 2. **Database.** SQL Editor > New query > paste `supabase/schema.sql` > Run.
