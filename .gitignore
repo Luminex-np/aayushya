@@ -2,6 +2,12 @@
 data/
 resources/
 
+# Publishing tools - kept on this computer only
+Publish to GitHub.cmd
+tools/encrypt-static.mjs
+tools/encrypt-for-github.ps1
+tools/publish-to-github.ps1
+
 # Not used by this site - kept on this computer only
 supabase/
 github-workflows/

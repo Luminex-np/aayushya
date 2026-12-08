@@ -100,8 +100,9 @@ storage (Firebase, Supabase, or a JSON file). Everything else reads from the `S`
 Your photos and text are encrypted with your password before they go into the repo. Anyone can download the
 files, but only someone with the password can read them.
 
-1. Double-click **Publish to GitHub.cmd**, type the password for the online site, and it encrypts your content
-   and pushes it to GitHub in one go. The password is held only in that terminal session and never saved to a file.
+1. On your own computer, double-click **Publish to GitHub.cmd** (this helper is deliberately kept out of the
+   GitHub repo), type the password for the online site, and it encrypts your content and pushes it in one go.
+   The password is held only in that terminal session and never saved to a file.
 2. `data/` stays ignored — it is never published.
 3. GitHub: Settings > Pages > Deploy from branch > master, root.
 4. Open the site, tap anywhere, type your password. Photos and text decrypt in the browser.
