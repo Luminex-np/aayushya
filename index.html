@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" class="locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAYUSHYA</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#17150F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="heartClip" clipPathUnits="objectBoundingBox"><path d="M0.5,0.94 C0.5,0.94 0.03,0.64 0.03,0.32 C0.03,0.14 0.17,0.04 0.3,0.04 C0.4,0.04 0.47,0.1 0.5,0.18 C0.53,0.1 0.6,0.04 0.7,0.04 C0.83,0.04 0.97,0.14 0.97,0.32 C0.97,0.64 0.5,0.94 0.5,0.94 Z"/></clipPath>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6d4aa"/><stop offset=".5" stop-color="#b79a5c"/><stop offset="1" stop-color="#d9bd80"/></linearGradient>
+    <linearGradient id="goldGrad2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6d4aa"/><stop offset="1" stop-color="#b79a5c"/></linearGradient>
+    <radialGradient id="heartFill" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="rgba(230,212,170,.45)"/><stop offset="1" stop-color="rgba(230,212,170,0)"/></radialGradient>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8.3 3.2 4.5 7 4.5c2.1 0 3.6 1.1 5 3 1.4-1.9 2.9-3 5-3 3.8 0 6 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15.5A8 8 0 0 1 15 3z"/></symbol>
+  </defs>
+</svg>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="dawn" id="dawn" aria-hidden="true"></div>
+<div class="night" id="night" aria-hidden="true"><div class="nebula"><i></i><i></i><i></i></div><canvas id="skyCanvas"></canvas></div>
+<div class="horizon" id="horizon" aria-hidden="true"></div>
+
+<nav class="topnav glass ondark" id="topnav" aria-label="Main">
+  <button class="brand" type="button" data-go="top">AAYUSHYA</button>
+  <div class="links" id="navLinks"><span class="liquid" id="navLiquid" aria-hidden="true"></span>
+  <a href="#time" data-s="time">Time</a><a href="#moments" data-s="moments">Moments</a><a href="#memories" data-s="memories">Memories</a><a href="#chapters" data-s="chapters">Chapters</a><a href="#bucket" data-s="bucket">Bucket list</a><a href="#travel" data-s="travel">Travel</a><a href="#future" data-s="future">Future</a><a href="#letters" data-s="letters">Letters</a><a href="#surprises" data-s="surprises">Surprises</a>
+  </div>
+  <a href="#room" class="room-btn room-link" hidden>Private room</a>
+</nav>
+<nav class="dock glass ondark" id="dock" aria-label="Quick"><span class="liquid" id="dockLiquid" aria-hidden="true"></span>
+  <button type="button" data-go="top" data-k="top"><svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15.5A8 8 0 0 1 15 3z"/></svg>Moon</button>
+  <a href="#time" data-k="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Time</a>
+  <a href="#moments" data-k="moments"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8.3 3.2 4.5 7 4.5c2.1 0 3.6 1.1 5 3 1.4-1.9 2.9-3 5-3 3.8 0 6 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>Moments</a>
+  <a href="#letters" data-k="letters"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Letters</a>
+  <button type="button" id="dockMenu" data-k="more"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span id="dockMoreLabel">More</span></button>
+</nav>
+<nav class="menu" id="menu" aria-label="All sections">
+  <button class="close" id="menuClose" type="button">Close</button>
+  <a href="#time">Our Time Together</a>
+  <a href="#moments">Our Moments</a>
+  <a href="#memories">Our Memories</a>
+  <a href="#chapters">Endless Chapters</a>
+  <a href="#bucket">Our Little Bucket List</a>
+  <a href="#travel">Our Travel Bucket List</a>
+  <a href="#future">Our Future</a>
+  <a href="#letters">Love Letters</a>
+  <a href="#surprises">Little Surprises</a>
+  <a href="#always">Always You</a>
+  <a href="#room" class="room-btn room-link" hidden>Private room</a>
+</nav>
+
+<main id="top">
+<!-- ===== The moon ===== -->
+<section id="sky" class="skypanel idle" aria-label="Opening. Tap anywhere to begin.">
+  <div class="mwrap" id="mA" role="img" aria-label="The moon on Aayush's birth date"><div class="mglow"></div><canvas class="mimg"></canvas><span class="mname">Aayush</span></div>
+  <div class="mwrap" id="mB" role="img" aria-label="The moon on Sandhya's birth date"><div class="mglow"></div><canvas class="mimg"></canvas><span class="mname">Sandhya</span></div>
+  <div class="flash" id="flash" aria-hidden="true"></div><div class="ring" id="ring" aria-hidden="true"></div>
+  <div class="mwrap mT" id="mT" role="img" aria-label="The moon on the night our story began. Drag to turn it."><div class="mglow"></div><canvas class="mimg"></canvas></div>
+  <div class="opening wait" id="opening">
+    <button class="enter" id="enterBtn" type="button">Enter our little world <span class="hb">♡</span></button>
+    <form class="gate" id="gate" novalidate>
+      <div class="gate-row"><input class="gate-pw" id="gatePw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="gate-go" id="gateGo" type="submit" aria-label="Enter our little world"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      <p class="gate-err" id="gateErr" role="alert"></p>
+    </form>
+  </div>
+  <div class="merged" id="merged">
+    <h1 class="namefuse stage0" id="namefuse" aria-label="AAYUSHYA">
+      <span class="g g1" aria-hidden="true"><span class="ch">A</span><span class="ch">A</span><span class="ch">Y</span><span class="ch">U</span><span class="ch">S</span><span class="ch">H</span></span><span class="gap" aria-hidden="true"></span><span class="g g2" aria-hidden="true"><span class="ch drop">S</span><span class="ch drop">A</span><span class="ch drop">N</span><span class="ch drop">D</span><span class="ch drop">H</span><span class="ch">Y</span><span class="ch">A</span></span>
+    </h1>
+    <p class="nepali npfuse fade s0" id="mNep" lang="ne" aria-label="आयुष्य"><span class="np-a" aria-hidden="true"><span class="w1">आयुष</span><span class="w2">सन्ध्या</span></span><span class="np-b" aria-hidden="true">आयुष्य</span></p>
+    <p class="tagline fade" id="mTag">A lifetime that began with you.</p>
+    <p class="mquote fade" id="mQuote">Of all the souls in this universe, somehow, I found you. And I would find you again in every lifetime.</p>
+    <button class="replay-c" id="replayBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>Replay</button>
+  </div>
+  <p class="drag-hint" id="dragHint">Drag the moon</p>
+  <button class="sky-btn skip" id="skipBtn" type="button">Skip</button>
+  <button class="scroll-cue" id="scrollCue" type="button" aria-label="Scroll down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+</section>
+<div class="dusk" aria-hidden="true"></div>
+
+<!-- ===== Our Time Together ===== -->
+<section id="time">
+  <div class="wrap center" style="padding:0 20px clamp(90px,12vw,150px)">
+    <h2 class="title reveal">Look how far we've come, my love.</h2>
+    <div class="counter glass reveal" role="timer" aria-label="Time together">
+      <div class="unit"><span class="n" id="cDays">0</span><span class="l">Days</span></div>
+      <div class="unit"><span class="n" id="cHours">00</span><span class="l">Hours</span></div>
+      <div class="unit"><span class="n" id="cMins">00</span><span class="l">Minutes</span></div>
+      <div class="unit"><span class="n" id="cSecs">00</span><span class="l">Seconds</span></div>
+    </div>
+    <p class="total reveal"><b id="cTotal">0</b><span>seconds, and counting</span></p>
+    <p class="counter-line reveal">Every second has been another reason to love you.</p>
+  </div>
+  <button class="hh" data-h="1" style="right:6%;top:0" aria-label="A hidden heart"><svg><use href="#i-heart"/></svg></button>
+</section>
+
+<!-- ===== Our Moments ===== -->
+<section id="moments" class="page" style="padding-top:clamp(20px,5vw,50px)">
+  <div class="wrap center">
+    <span class="eyebrow reveal">Our Moments</span>
+    <div class="heart-stage" id="heartStage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Our moments in a heart. Arrow keys move, Enter opens.">
+      <div class="heart-glow" aria-hidden="true"></div>
+      <svg class="heart-string" id="heartString" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path class="s1"/><path class="s2"/></svg>
+      <div class="floaters" id="floaters" aria-hidden="true"></div>
+      <div class="heart-wrap"><button class="heart-main" id="heartMain" type="button" aria-label="Open this moment"></button><svg class="heart-line" viewBox="0 0 1 1" aria-hidden="true"><path class="outer" d="M0.5,0.94 C0.5,0.94 0.03,0.64 0.03,0.32 C0.03,0.14 0.17,0.04 0.3,0.04 C0.4,0.04 0.47,0.1 0.5,0.18 C0.53,0.1 0.6,0.04 0.7,0.04 C0.83,0.04 0.97,0.14 0.97,0.32 C0.97,0.64 0.5,0.94 0.5,0.94 Z"/><path d="M0.5,0.94 C0.5,0.94 0.03,0.64 0.03,0.32 C0.03,0.14 0.17,0.04 0.3,0.04 C0.4,0.04 0.47,0.1 0.5,0.18 C0.53,0.1 0.6,0.04 0.7,0.04 C0.83,0.04 0.97,0.14 0.97,0.32 C0.97,0.64 0.5,0.94 0.5,0.94 Z"/></svg></div>
+    </div>
+    <div class="heart-cap" aria-live="polite"><span class="date-tag" id="heartDate"></span><p class="t" id="heartCap"></p><div class="cap-line" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg><i></i></div></div>
+  </div>
+</section>
+
+<!-- ===== Our Memories ===== -->
+<section id="memories" class="page" style="padding-top:clamp(20px,5vw,50px)">
+  <div class="wrap">
+    <h2 class="title center reveal">Everything that made us, us.</h2>
+    <div class="swipe" id="stories" tabindex="0" aria-label="Memories. Swipe or drag sideways." style="margin-top:24px"></div>
+    <div class="dots" id="storyDots" aria-hidden="true"></div>
+  </div>
+  <button class="hh" data-h="2" style="left:4%;bottom:30px" aria-label="A hidden heart"><svg><use href="#i-heart"/></svg></button>
+</section>
+
+<!-- ===== Endless Chapters ===== -->
+<section id="chapters" class="page" style="padding-top:clamp(20px,5vw,50px)">
+  <div class="wrap">
+    <div class="center"><span class="eyebrow reveal">Endless Chapters</span></div>
+    <div class="center"><div class="seg glass" id="chSeg" role="tablist" hidden style="margin-top:20px"><button type="button" data-f="all" aria-selected="true">All</button><button type="button" data-f="chapter">Chapters</button><button type="button" data-f="date">Our dates</button></div></div>
+    <div class="swipe" id="chapterCards" tabindex="0" aria-label="Chapters. Swipe or drag sideways." style="margin-top:28px"></div>
+    <div class="dots" id="chapterDots" aria-hidden="true"></div>
+    <div class="center write-only" style="margin-top:22px"><button class="btn ghost" id="newChapterBtn" type="button">Add a chapter</button></div>
+  </div>
+</section>
+
+<!-- ===== Our Little Bucket List ===== -->
+<section id="bucket" class="page" style="padding-top:clamp(20px,5vw,50px)">
+  <div class="narrow center">
+    <h2 class="title reveal">Things we still have to do together.</h2>
+    <p class="lede reveal">We have made so many memories already. But my love, we still have so much living to do.</p>
+    <div class="wish-heart reveal" id="wishHeart"></div>
+  </div>
+  <div class="narrow"><ul class="wish-list" id="wishList"></ul></div>
+  <button class="hh" data-h="3" style="right:5%;bottom:40px" aria-label="A hidden heart"><svg><use href="#i-heart"/></svg></button>
+</section>
+
+<!-- ===== Our Travel Bucket List ===== -->
+<section id="travel" class="page" style="padding-top:clamp(20px,5vw,50px)">
+  <div class="wrap">
+    <div class="center"><span class="eyebrow reveal">Our Travel Bucket List</span></div>
+    <div class="map-card glass reveal">
+      <div class="seg" id="travelSeg" role="tablist"><button type="button" data-v="nepal" aria-selected="true">Nepal</button><button type="button" data-v="world" id="worldTab">The world</button></div>
+      <div id="vNepal"><svg class="nepal" id="nepalMap" viewBox="0 0 800 480" role="img" aria-label="Map of Nepal with the places we want to go. Tap a place for its postcard."></svg></div>
+      <div id="vWorld" class="globe-wrap" hidden><canvas id="globe" role="img" aria-label="A globe with the places we want to go. Drag to turn it, tap a place for its postcard."></canvas></div>
+      <div class="legend"><span><i></i>Dreaming of it</span><span><i class="p"></i>Planned</span><span><i class="b"></i>Been there</span></div>
+      <div class="unpinned" id="unpinned"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Our Future ===== -->
+<section id="future" class="page" style="padding-top:clamp(20px,5vw,50px)">
+  <div class="wrap">
+    <h2 class="title center reveal">The best chapters are still waiting for us.</h2>
+    <div class="today-banner glass" id="todayBanner" hidden></div>
+    <p class="ring-what reveal" id="rtWhat"></p>
+    <div class="ring-timer reveal" id="ringTimer">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="92"/><circle class="prog" id="ringProg" cx="100" cy="100" r="92" stroke-dasharray="578.05" stroke-dashoffset="578.05"/></svg>
+      <div class="inner glass"><span class="days" id="rtDays">0</span><span class="dl">days to go</span><span class="hms" id="rtHms"></span><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></div>
+    </div>
+    <p class="ring-when reveal" id="rtWhen"></p>
+    <div class="dreams" id="dreams"></div>
+  </div>
+  <button class="hh" data-h="4" style="left:6%;top:60px" aria-label="A hidden heart"><svg><use href="#i-heart"/></svg></button>
+</section>
+
+<!-- ===== Love Letters ===== -->
+<section id="letters" class="page" style="padding-top:clamp(20px,5vw,50px)">
+  <div class="wrap">
+    <div class="center"><span class="eyebrow reveal">Love Letters</span></div>
+    <div class="env-grid" id="envGrid"></div>
+    <div class="center write-only" style="margin-top:40px"><button class="btn ghost" id="newLetterBtn" type="button">Write a new letter</button></div>
+  </div>
+</section>
+
+<!-- ===== Little Surprises ===== -->
+<section id="surprises" class="page" style="padding-top:clamp(20px,5vw,50px)">
+  <div class="wrap">
+    <div class="center"><span class="eyebrow reveal">Little Surprises</span></div>
+    <div class="surprise-grid">
+      <div class="sbox glass reveal silly-box"><h4>Us, being silly</h4><p class="sub">Not one of these is a good photo.</p><div class="pile" id="sillyPile"></div><div class="row" style="justify-content:center"><button class="surprise-btn" id="sillyBtn" type="button">Another one</button><button class="btn ghost small write-only" id="sillyAdd" type="button">Add photos</button></div></div>
+      <div class="sbox glass reveal" style="--d:.1s"><h4>Love coupons</h4><p class="sub">Tap one to use it.</p><div class="tickets" id="coupons"></div></div>
+      <div class="sbox glass reveal" style="--d:.15s"><h4>What should we do next?</h4><div class="roulette" id="roulette">Ready when you are.</div><button class="surprise-btn" id="spinBtn" type="button">Spin</button></div>
+      <div class="sbox glass reveal hearts-box"><h4>Five hidden hearts</h4><p class="sub">Somewhere on this page.</p><div class="heart-row" id="heartRow" role="img"></div><button class="surprise-btn" id="secretBtn" type="button" hidden>Open your secret ♡</button></div>
+    </div>
+  </div>
+  <button class="hh" data-h="5" style="right:8%;top:30%" aria-label="A hidden heart"><svg><use href="#i-heart"/></svg></button>
+</section>
+<div class="dusk" id="duskEnd" aria-hidden="true"></div>
+
+<!-- ===== Always You ===== -->
+<section id="always">
+  <canvas id="alwaysCanvas" aria-hidden="true"></canvas>
+  <div class="narrow">
+    <p class="final-quote" id="finalQuote"></p>
+    <p class="final-names" id="finalNames">AAYUSH × SANDHYA</p>
+    <p class="always-line" id="alwaysLine">Always, in every lifetime.</p>
+    <div class="loop-icons" aria-label="The story begins again below"><span class="inf" aria-hidden="true">∞</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></div>
+  </div>
+</section>
+
+<!-- ===== Loop panel: matches the opening so the scroll begins again ===== -->
+<section id="loop" class="skypanel" aria-hidden="true">
+  <div class="mwrap" id="mL"><div class="mglow"></div><canvas class="mimg"></canvas></div>
+  <div class="merged final" id="mergedLoop">
+    <p class="namefuse">AAYUSHYA</p>
+    <p class="nepali fade" lang="ne">आयुष्य</p>
+    <p class="tagline fade">A lifetime that began with you.</p>
+    <p class="mquote fade">Of all the souls in this universe, somehow, I found you. And I would find you again in every lifetime.</p>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="lmTitle">
+  <article class="paper">
+    <button class="btn ghost small x" id="lmClose" type="button">Close</button>
+    <p class="owner-note" id="lmOwner" hidden></p>
+    <span class="date-tag" id="lmDate"></span>
+    <h3 id="lmTitle"></h3>
+    <div id="lmPhoto"></div>
+    <div id="lmBody"></div>
+    <p class="sig" id="lmSig"></p>
+  </article>
+</div>
+<div class="modal" id="memModal" role="dialog" aria-modal="true" aria-labelledby="mmTitle">
+  <article class="paper">
+    <button class="btn ghost small x" id="mmClose" type="button">Close</button>
+    <span class="date-tag" id="mmDate"></span>
+    <h3 id="mmTitle"></h3>
+    <div class="gallery" id="mmGallery"></div>
+    <div id="mmBody"></div>
+  </article>
+</div>
+<div class="modal" id="chModal" role="dialog" aria-modal="true" aria-labelledby="chTitle">
+  <article class="paper reader" id="chPaper">
+    <button class="btn ghost small x" id="chClose" type="button">Close</button>
+    <p class="rn" id="chNum"></p>
+    <h3 id="chTitle"></h3>
+    <div id="chExtra"></div>
+    <div class="gallery" id="chGallery"></div>
+    <div id="chBody"></div>
+    <div class="reader-nav"><button class="btn ghost small" id="chPrev" type="button">Previous</button><button class="btn ghost small" id="chNext" type="button">Next chapter</button></div>
+  </article>
+</div>
+<div class="modal" id="secretModal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+  <article class="paper" style="text-align:center">
+    <button class="btn ghost small x" id="smClose" type="button">Close</button>
+    <h3 id="smTitle">You found all five</h3>
+    <div id="smBody"></div>
+  </article>
+</div>
+<div class="modal" id="pcModal" role="dialog" aria-modal="true" aria-label="Postcard">
+  <div class="pc-wrap"><button class="post" id="pcCard" type="button"></button><p class="pc-hint">Tap to turn it over</p><button class="btn ghost small" id="pcClose" type="button">Close</button></div>
+</div>
+<div class="modal" id="tkModal" role="dialog" aria-modal="true" aria-label="Love coupon">
+  <div class="tk-wrap"><div class="tk-big" id="tkBig"></div><div class="row" style="justify-content:center"><button class="btn" id="tkUse" type="button">Use it now</button><button class="btn ghost" id="tkClose" type="button">Close</button></div></div>
+</div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Moment">
+  <div class="top"><span id="vCount"></span><button class="closeb" id="vClose" type="button">Close</button></div>
+  <div class="stage" id="vStage"></div>
+  <div class="bottom"><span class="date-tag" id="vDate" style="color:var(--gold)"></span><p class="t" id="vCap"></p><div class="row" style="justify-content:center"><button class="round" id="vPrev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="round" id="vNext" type="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+</div>
+
+<div class="room" id="room" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+  <div class="room-head">
+    <div class="wrap"><h2 id="roomTitle">Private room</h2><div class="row"><button class="btn ghost small" id="roomLock" type="button" hidden>Sign out</button><button class="btn small" id="roomClose" type="button">Back to our world</button></div></div>
+    <div class="tabs" role="tablist" id="roomTabs"></div>
+  </div>
+  <div class="wrap room-body" id="roomBody"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/config.js"></script>
+<script src="js/local-backend.js"></script>
+<script src="js/supabase-backend.js"></script>
+<script src="js/static-backend.js"></script>
+<script src="js/core.js"></script>
+<script src="js/geo-data.js"></script>
+<script src="js/moon.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/ambient.js"></script>
+<script src="js/sections/time.js"></script>
+<script src="js/sections/moments.js"></script>
+<script src="js/sections/memories.js"></script>
+<script src="js/sections/chapters.js"></script>
+<script src="js/sections/bucket.js"></script>
+<script src="js/sections/travel.js"></script>
+<script src="js/sections/future.js"></script>
+<script src="js/sections/letters.js"></script>
+<script src="js/sections/surprises.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/sections/always.js"></script>
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/start.js"></script>
+
+</body>
+</html>

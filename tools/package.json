@@ -1,0 +1,13 @@
+{
+  "name": "aayushya-tools",
+  "private": true,
+  "type": "module",
+  "description": "Helper scripts: map data, moon check, and the one-time import into Supabase. The site itself needs no build.",
+  "dependencies": {
+    "world-atlas": "^2.0.2",
+    "topojson-client": "^3.1.0",
+    "d3-geo": "^3.1.0",
+    "astronomy-engine": "^2.1.19",
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}

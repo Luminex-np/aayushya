@@ -1,0 +1,411 @@
+{
+ "site": {
+  "config": {
+   "aBirth": "2000-11-14",
+   "aCity": "Chitwan",
+   "aLat": 27.6233,
+   "aLon": 84.5197,
+   "sBirth": "2000-12-19",
+   "sCity": "Kathmandu",
+   "sLat": 27.7172,
+   "sLon": 85.324,
+   "skyLat": 27.7172,
+   "skyLon": 85.324,
+   "together": 1785050100000,
+   "dreamsPlaces": "",
+   "dreamsDo": "",
+   "dreamsDistance": "",
+   "dreamsHome": "",
+   "dreamsDay": "",
+   "dreamsTraditions": "",
+   "dreamsPromises": "",
+   "dreamsHope": "",
+   "secret": "",
+   "finalText": "If I could write our story again,\nI wouldn't change how it began.\nI wouldn't skip a single chapter.\nAnd I would never write an ending.\n\nBecause my favourite story is, and always will be, us."
+  }
+ },
+ "memories": {
+  "m1": {
+   "order": 1,
+   "title": "The day we met",
+   "date": "26 July 2026 · 1:00 PM",
+   "prompt": "Where were you, and what do you remember first?",
+   "caption": "",
+   "body": "",
+   "location": "",
+   "photos": [],
+   "video": ""
+  },
+  "m2": {
+   "order": 2,
+   "title": "Our first conversations",
+   "date": "The first days",
+   "prompt": "Who texted first? What did you talk about?",
+   "caption": "",
+   "body": "",
+   "location": "",
+   "photos": [],
+   "video": ""
+  },
+  "m3": {
+   "order": 3,
+   "title": "Our little beginnings",
+   "date": "Little firsts",
+   "prompt": "The first call, the first nickname, the first plan.",
+   "caption": "",
+   "body": "",
+   "location": "",
+   "photos": [],
+   "video": ""
+  },
+  "m4": {
+   "order": 4,
+   "title": "The long-distance journey",
+   "date": "Chitwan and Kathmandu",
+   "prompt": "What is it like being in different cities?",
+   "caption": "",
+   "body": "",
+   "location": "",
+   "photos": [],
+   "video": ""
+  },
+  "m5": {
+   "order": 5,
+   "title": "Little surprises",
+   "date": "Unexpected",
+   "prompt": "Something one of you did that the other didn't expect.",
+   "caption": "",
+   "body": "",
+   "location": "",
+   "photos": [],
+   "video": ""
+  },
+  "m6": {
+   "order": 6,
+   "title": "Birthdays and anniversaries",
+   "date": "Every 26th",
+   "prompt": "How you two mark birthdays and the 26th.",
+   "caption": "",
+   "body": "",
+   "location": "",
+   "photos": [],
+   "video": ""
+  },
+  "m7": {
+   "order": 7,
+   "title": "Everything in between",
+   "date": "And the rest",
+   "prompt": "Small days that turned out to matter.",
+   "caption": "",
+   "body": "",
+   "location": "",
+   "photos": [],
+   "video": ""
+  }
+ },
+ "chapters": {
+  "c1": {
+   "order": 1,
+   "kind": "chapter",
+   "num": "I",
+   "title": "Endless Talks",
+   "prompt": "What do you two talk about for hours?",
+   "body": "",
+   "photo": "",
+   "photos": []
+  },
+  "c2": {
+   "order": 2,
+   "kind": "chapter",
+   "num": "II",
+   "title": "Endless Nights",
+   "prompt": "The late calls. What keeps you up?",
+   "body": "",
+   "photo": "",
+   "photos": []
+  },
+  "c3": {
+   "order": 3,
+   "kind": "chapter",
+   "num": "III",
+   "title": "Endless Distance",
+   "prompt": "What the distance is like, honestly.",
+   "body": "",
+   "photo": "",
+   "photos": [],
+   "map": true
+  },
+  "c4": {
+   "order": 4,
+   "kind": "chapter",
+   "num": "IV",
+   "title": "Endless Missing",
+   "prompt": "What you miss most when you're apart.",
+   "body": "",
+   "photo": "",
+   "photos": []
+  },
+  "c5": {
+   "order": 5,
+   "kind": "chapter",
+   "num": "V",
+   "title": "Endless Laughter",
+   "prompt": "The jokes only you two get.",
+   "body": "",
+   "photo": "",
+   "photos": []
+  },
+  "c6": {
+   "order": 6,
+   "kind": "chapter",
+   "num": "VI",
+   "title": "Endless Love",
+   "prompt": "What you love about her, in plain words.",
+   "body": "",
+   "photo": "",
+   "photos": []
+  },
+  "c7": {
+   "order": 7,
+   "kind": "chapter",
+   "num": "VII",
+   "title": "Endless Tomorrows",
+   "prompt": "What you want next, together.",
+   "body": "",
+   "photo": "",
+   "photos": []
+  }
+ },
+ "letters": {
+  "l1": {
+   "order": 1,
+   "title": "For your birthday",
+   "to": "Sandhya",
+   "from": "Aayush",
+   "unlockAt": 1797617700000,
+   "released": false,
+   "body": "",
+   "photo": "",
+   "by": "aayush"
+  },
+  "l2": {
+   "order": 2,
+   "title": "For our 1st anniversary",
+   "to": "Sandhya",
+   "from": "Aayush",
+   "unlockAt": 1816586100000,
+   "released": false,
+   "body": "",
+   "photo": "",
+   "by": "aayush"
+  },
+  "l3": {
+   "order": 3,
+   "title": "Open when you miss me",
+   "to": "Sandhya",
+   "from": "Aayush",
+   "unlockAt": 0,
+   "released": true,
+   "body": "",
+   "photo": ""
+  },
+  "l4": {
+   "order": 4,
+   "title": "Open when you can't sleep",
+   "to": "Sandhya",
+   "from": "Aayush",
+   "unlockAt": 0,
+   "released": true,
+   "body": "",
+   "photo": ""
+  }
+ },
+ "bucket": {
+  "b01": {
+   "order": 1,
+   "text": "Watch the sunrise together.",
+   "done": false
+  },
+  "b02": {
+   "order": 2,
+   "text": "Watch the stars together.",
+   "done": false
+  },
+  "b03": {
+   "order": 3,
+   "text": "Go on our first proper road trip.",
+   "done": false
+  },
+  "b04": {
+   "order": 4,
+   "text": "Have a candlelight dinner.",
+   "done": false
+  },
+  "b05": {
+   "order": 5,
+   "text": "Visit a dream destination.",
+   "done": false
+  },
+  "b06": {
+   "order": 6,
+   "text": "Take matching photographs.",
+   "done": false
+  },
+  "b07": {
+   "order": 7,
+   "text": "Spend an entire day together without distractions.",
+   "done": false
+  },
+  "b08": {
+   "order": 8,
+   "text": "Celebrate another anniversary.",
+   "done": false
+  },
+  "b09": {
+   "order": 9,
+   "text": "Make a scrapbook of our memories.",
+   "done": false
+  },
+  "b10": {
+   "order": 10,
+   "text": "Try something neither of us has done before.",
+   "done": false
+  },
+  "b11": {
+   "order": 11,
+   "text": "Go on a spontaneous adventure.",
+   "done": false
+  },
+  "b12": {
+   "order": 12,
+   "text": "Create a new tradition together.",
+   "done": false
+  }
+ },
+ "travel": {
+  "t1": {
+   "order": 1,
+   "place": "Pokhara",
+   "region": "Gandaki, Nepal",
+   "why": "Sunrise over the Annapurnas from Sarangkot.",
+   "status": "dream",
+   "lat": 28.2096,
+   "lon": 83.9856,
+   "photo": ""
+  },
+  "t2": {
+   "order": 2,
+   "place": "Rara Lake",
+   "region": "Karnali, Nepal",
+   "why": "The bluest water in Nepal.",
+   "status": "dream",
+   "lat": 29.5263,
+   "lon": 82.0884,
+   "photo": ""
+  },
+  "t3": {
+   "order": 3,
+   "place": "Bandipur",
+   "region": "Tanahun, Nepal",
+   "why": "Old streets and a slow weekend.",
+   "status": "dream",
+   "lat": 27.9384,
+   "lon": 84.4089,
+   "photo": ""
+  },
+  "t4": {
+   "order": 4,
+   "place": "Ilam",
+   "region": "Koshi, Nepal",
+   "why": "Tea gardens in the fog.",
+   "status": "dream",
+   "lat": 26.9112,
+   "lon": 87.9236,
+   "photo": ""
+  },
+  "t5": {
+   "order": 5,
+   "place": "Upper Mustang",
+   "region": "Gandaki, Nepal",
+   "why": "The road trip of a lifetime.",
+   "status": "dream",
+   "lat": 29.182,
+   "lon": 83.96,
+   "photo": ""
+  },
+  "t6": {
+   "order": 6,
+   "place": "A dream destination",
+   "region": "Somewhere far",
+   "why": "Our first trip abroad.",
+   "status": "dream",
+   "lat": null,
+   "lon": null,
+   "photo": ""
+  }
+ },
+ "coupons": {
+  "k1": {
+   "order": 1,
+   "text": "One long call, and I never hang up first.",
+   "used": false
+  },
+  "k2": {
+   "order": 2,
+   "text": "A whole day where you choose everything.",
+   "used": false
+  },
+  "k3": {
+   "order": 3,
+   "text": "Breakfast, made by me.",
+   "used": false
+  },
+  "k4": {
+   "order": 4,
+   "text": "One honest compliment, every day for a week.",
+   "used": false
+  },
+  "k5": {
+   "order": 5,
+   "text": "A surprise visit, whenever you need it.",
+   "used": false
+  }
+ },
+ "ideas": {
+  "i1": {
+   "order": 1,
+   "text": "Watch the same film on a call, pressed play together."
+  },
+  "i2": {
+   "order": 2,
+   "text": "Cook the same dish in two kitchens."
+  },
+  "i3": {
+   "order": 3,
+   "text": "Write each other a letter tonight."
+  },
+  "i4": {
+   "order": 4,
+   "text": "Stargaze from two cities at 9 PM."
+  },
+  "i5": {
+   "order": 5,
+   "text": "Plan our next trip, one place each."
+  },
+  "i6": {
+   "order": 6,
+   "text": "Make a playlist for each other."
+  },
+  "i7": {
+   "order": 7,
+   "text": "Morning walk, phones on, no talking needed."
+  },
+  "i8": {
+   "order": 8,
+   "text": "Answer twenty questions we have never asked."
+  }
+ },
+ "moments": {},
+ "silly": {},
+ "sealed": {}
+}
