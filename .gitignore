@@ -2,6 +2,10 @@
 data/
 resources/
 
+# Local-only docs and launchers - kept on this computer only
+*.md
+*.cmd
+
 # Publishing tools - kept on this computer only
 Publish to GitHub.cmd
 tools/encrypt-static.mjs
