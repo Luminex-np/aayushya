@@ -4,7 +4,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-$pw = Read-Host 'Password for the online site' -MaskInput
+$secure = Read-Host 'Password for the online site' -AsSecureString
+$pw = [System.Net.NetworkCredential]::new('', $secure).Password
 if ([string]::IsNullOrWhiteSpace($pw)) { Write-Host 'No password entered. Nothing happened.'; Read-Host 'Press Enter to close'; exit 1 }
 
 $env:AAYUSHYA_PASSWORD = $pw
