@@ -90,37 +90,4 @@ $('heartHint').addEventListener('click', function(){
   setTimeout(function(){ h.classList.remove('hint'); }, 3500);
 });
 
-// Catch the hearts: a small 20-second game, no data or login needed
-var catchTimer = null, catchSpawn = null, catchScore = 0, catchLeft = 0, catchRunning = false;
-function catchBest(){ return Number(ls('aayushya_catch_best') || 0); }
-function showCatchBest(){ $('catchBest').textContent = 'Best: ' + catchBest(); }
-function spawnHeart(){
-  var a = $('catchArea'), s = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  s.setAttribute('viewBox','0 0 24 24'); s.setAttribute('class','cath'); s.innerHTML = '<use href="#i-heart"/>';
-  s.style.left = (8 + Math.random()*Math.max(1, a.clientWidth - 60)) + 'px';
-  s.style.top = (8 + Math.random()*Math.max(1, a.clientHeight - 60)) + 'px';
-  s.addEventListener('click', function(){
-    if(!catchRunning) return; catchScore++; $('catchScore').textContent = catchScore;
-    if(reduce || !s.animate){ s.remove(); return; }
-    s.style.pointerEvents = 'none';
-    s.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.8)',opacity:0}], {duration:300, easing:'ease-out'}).onfinish = function(){ s.remove(); };
-  });
-  a.appendChild(s);
-  setTimeout(function(){ if(s.parentNode) s.remove(); }, 1200);
-}
-function startCatch(){
-  if(catchRunning) return; catchRunning = true; catchScore = 0; catchLeft = 20;
-  $('catchScore').textContent = '0'; $('catchMsg').textContent = 'Go!'; $('catchStart').textContent = 'Playing…';
-  catchSpawn = setInterval(spawnHeart, 420); spawnHeart();
-  catchTimer = setInterval(function(){
-    catchLeft--; $('catchMsg').textContent = catchLeft + 's left';
-    if(catchLeft <= 0){
-      clearInterval(catchTimer); clearInterval(catchSpawn); catchRunning = false;
-      var prev = catchBest(); if(catchScore > prev) ls('aayushya_catch_best', catchScore);
-      var word = catchScore === 1 ? ' heart' : ' hearts';
-      $('catchStart').textContent = 'Play again'; $('catchMsg').textContent = catchScore + word + ' caught!'; showCatchBest();
-      toast(catchScore > prev ? 'New best: ' + catchScore + '!' : 'You caught ' + catchScore + word + '.');
-    }
-  }, 1000);
-}
-$('catchStart').addEventListener('click', startCatch); showCatchBest();
+

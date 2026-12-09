@@ -130,7 +130,7 @@ mT.addEventListener('pointerdown', function(e){ if(state !== 'done') return; dra
 mT.addEventListener('pointermove', function(e){ if(dragX === null) return; var dx = e.clientX - dragX; dragX = e.clientX; var d = -dx/(L.sT/2)*1.2; spin += d; spinV = d*60; });
 function endSpin(){ dragX = null; }
 mT.addEventListener('pointerup', endSpin); mT.addEventListener('pointercancel', endSpin);
-window.__moonReady = function(){ renderMoons(); aDraw(performance.now()); };
+window.__moonReady = function(){ renderMoons(); if(typeof aDraw === 'function') aDraw(performance.now()); };
 $('enterBtn').addEventListener('click', startMerge);
 /* ----- sign-in on the landing (one profile, local server and Supabase) ----- */
 var gateUser = 'aayush', gateInfo = {};

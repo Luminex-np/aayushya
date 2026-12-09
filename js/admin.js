@@ -8,6 +8,7 @@ var SCHEMAS = {
     ['sCity',"Sandhya's city",'text'],['sLat','Latitude','number'],['sLon','Longitude','number'],
     ['dreamsPlaces','Future: places we want to visit','textarea'],['dreamsDo','Future: experiences we want to have','textarea'],['dreamsDistance','Future: closing the distance','textarea'],['dreamsHome','Future: our first home','textarea'],['dreamsDay','Future: a perfect ordinary day','textarea'],['dreamsTraditions','Future: traditions we will start','textarea'],['dreamsPromises','Future: promises we are making','textarea'],['dreamsHope','Future: our hopes and dreams','textarea'],
     ['finalText','The last words of the site (a blank line makes a pause)','textarea'],
+    ['letterLines','A letter from us - write one feeling or sentence per line (used in Little Surprises)','textarea'],
     ['secret','Secret message, shown when all five hidden hearts are found','textarea']]},
   memories:{label:'Memories', titleKey:'title', fields:[['title','Title','text'],['date','Date, as you want it shown','text'],['caption','Short caption','text'],['body','Your words','textarea'],['location','Location','text'],['photos','Photos','photos'],['video','Video (optional)','video'],['prompt','Hint, shown only to you until you write','text']]},
   moments:{label:'Heart moments', titleKey:'caption', fields:[['photo','Photo','photo'],['caption','Caption','text'],['date','Date','text']]},

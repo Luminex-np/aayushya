@@ -200,7 +200,7 @@
       <div class="sbox glass reveal silly-box"><h4>Us, being silly</h4><p class="sub">Not one of these is a good photo.</p><div class="pile" id="sillyPile"></div><div class="row" style="justify-content:center"><button class="surprise-btn" id="sillyBtn" type="button">Another one</button><button class="btn ghost small write-only" id="sillyAdd" type="button">Add photos</button></div></div>
       <div class="sbox glass reveal" style="--d:.1s"><h4>Love coupons</h4><p class="sub">Tap one to use it.</p><div class="tickets" id="coupons"></div></div>
       <div class="sbox glass reveal" style="--d:.15s"><h4>What should we do next?</h4><div class="roulette" id="roulette">Ready when you are.</div><button class="surprise-btn" id="spinBtn" type="button">Spin</button></div>
-      <div class="sbox glass reveal" style="--d:.18s"><h4>Catch the hearts</h4><p class="sub">20 seconds. Tap as many as you can.</p><div class="catch-area" id="catchArea"><span class="catch-msg" id="catchMsg">Ready when you are.</span></div><div class="row" style="justify-content:center;gap:16px"><span class="catch-score" id="catchScore">0</span><button class="surprise-btn" id="catchStart" type="button">Start</button></div><p class="sub" id="catchBest" style="margin-top:10px"></p></div>
+      <div class="sbox glass reveal" style="--d:.18s"><h4>A letter from us</h4><p class="sub">Unfold a little something we wrote.</p><button class="love-env" id="loveEnv" type="button" aria-label="Open our letter"><span class="le-flap"></span><span class="le-seal">A ♡ S</span><span class="le-pocket"></span></button></div>
       <div class="sbox glass reveal hearts-box"><h4>Five hidden hearts</h4><p class="sub">Somewhere on this page. Tap a heart when you spot it.</p><div class="heart-row" id="heartRow" role="img"></div><div class="row" style="justify-content:center"><button class="btn ghost small" id="heartHint" type="button">Give me a hint</button><button class="surprise-btn" id="secretBtn" type="button" hidden>Open your secret ♡</button></div></div>
     </div>
   </div>
@@ -283,6 +283,19 @@
   <div class="bottom"><span class="date-tag" id="vDate" style="color:var(--gold)"></span><p class="t" id="vCap"></p><div class="row" style="justify-content:center"><button class="round" id="vPrev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="round" id="vNext" type="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
 </div>
 
+<div class="modal" id="loveLetterModal" role="dialog" aria-modal="true" aria-label="A letter from us">
+  <article class="paper letter-paper">
+    <button class="btn ghost small x" id="olClose" type="button">Close</button>
+    <canvas id="olMoon" width="72" height="72" aria-hidden="true"></canvas>
+    <p class="ol-when">the night it began</p>
+    <div class="ol-lines" id="olLines"></div>
+    <div class="ol-photo" id="olPhoto"></div>
+    <p class="ol-closing" id="olClosing"></p>
+    <div class="ol-seal" id="olSeal"></div>
+    <button class="btn small" id="olAgain" type="button">Fold it again</button>
+  </article>
+</div>
+
 <div class="viewer" id="photoModal" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <div class="top"><span id="phCount" class="date-tag" style="color:var(--gold)"></span><button class="closeb" id="phClose" type="button">Close</button></div>
   <div class="stage" id="phStage"></div>
@@ -318,6 +331,7 @@
 <script src="js/sections/surprises.js"></script>
 <script src="js/modals.js"></script>
 <script src="js/photo-viewer.js"></script>
+<script src="js/letter-surprise.js"></script>
 <script src="js/sections/always.js"></script>
 <script src="js/data.js"></script>
 <script src="js/admin.js"></script>
