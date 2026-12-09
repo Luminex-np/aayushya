@@ -81,6 +81,8 @@ label.lab{display:block;font-size:.66rem;letter-spacing:.22em;text-transform:upp
 .dots{display:flex;justify-content:center;gap:8px;margin-top:6px}
 .dots i{width:6px;height:6px;border-radius:50%;background:rgba(183,154,92,.3);transition:background .4s,transform .4s}
 .dots i.on{background:var(--gold);transform:scale(1.35)}
+.dots .gdot{width:8px;height:8px;border:0;padding:0;border-radius:50%;background:rgba(183,154,92,.3);cursor:pointer;transition:background .4s,transform .4s}
+.dots .gdot.on{background:var(--gold);transform:scale(1.35)}
 html.js .reveal{opacity:0;transform:translateY(26px);filter:blur(6px);transition:opacity 1.4s var(--ease),transform 1.4s var(--ease),filter 1.4s var(--ease);transition-delay:var(--d,0s)}
 html.js .reveal.in{opacity:1;transform:none;filter:none}
 
@@ -259,7 +261,10 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 .viewer.open{opacity:1;pointer-events:auto}
 .viewer .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:var(--champagne);font-size:.72rem;letter-spacing:.2em}
 .viewer .stage{display:grid;place-items:center;padding:0 14px;touch-action:pan-y;overflow:hidden}
-.viewer .stage img{max-height:72vh;max-width:100%;border-radius:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);animation:heartin .6s var(--ease)}
+.viewer .stage img,.viewer .stage video{max-height:72vh;max-width:100%;border-radius:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);animation:heartin .6s var(--ease)}
+.viewer .stage img{cursor:zoom-in}
+.viewer .stage.zoomed{overflow:auto;place-items:start center}
+.viewer .stage img.zoom{max-height:none;max-width:none;cursor:zoom-out}
 .viewer .stage .ph{position:static;width:min(80vw,420px);aspect-ratio:1;border-radius:20px;background:linear-gradient(140deg,#2a2519,#1d1a13)}
 .viewer .bottom{text-align:center;padding:16px 20px 26px;color:#efe6d2}
 .viewer .bottom .t{font-family:var(--display);font-style:italic;font-size:1.5rem;margin:4px 0 12px}
@@ -414,6 +419,9 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 .gallery::-webkit-scrollbar{display:none}
 .gallery.dragging{cursor:grabbing;scroll-snap-type:none}
 .gallery>*{scroll-snap-align:center;flex:0 0 100%}
+.gallery .frame.zoomable{cursor:zoom-in}
+.gallery .frame.zoomable::after{content:"\2922";position:absolute;top:10px;right:12px;color:#fff4dc;font-size:1rem;text-shadow:0 1px 6px rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
+.gallery .frame.zoomable:hover::after{opacity:.9}
 
 /* ---------- Surprises ---------- */
 .surprise-grid{display:grid;gap:22px;margin-top:40px}

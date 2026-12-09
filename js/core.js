@@ -101,5 +101,23 @@ function enableDragScroll(box){
   box.addEventListener('click', function(e){ if(box.classList.contains('dragging')){ e.preventDefault(); e.stopPropagation(); } }, true);
   box.addEventListener('keydown', function(e){ if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ var w = (box.children[0] || box).offsetWidth + 18; box.scrollBy({left: e.key==='ArrowRight' ? w : -w, behavior: reduce ? 'auto' : 'smooth'}); e.preventDefault(); } });
 }
-function linkDots(box, dots){ box.addEventListener('scroll', function(){ var cards = box.children; if(!cards.length) return; var w = cards[0].getBoundingClientRect().width + 18, i = Math.round(box.scrollLeft / w); Array.prototype.forEach.call(dots.children, function(d,k){ d.classList.toggle('on', k===i); }); }, {passive:true}); }
+function linkDots(box, dots){
+  box._dots = dots;
+  if(!box._dotsBound){
+    box._dotsBound = true;
+    box.addEventListener('scroll', function(){
+      var cards = box.children, d = box._dots; if(!cards.length || !d) return;
+      var step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : (cards[0].offsetWidth || 1);
+      var i = Math.max(0, Math.min(cards.length-1, Math.round(box.scrollLeft / step)));
+      Array.prototype.forEach.call(d.children, function(x,k){ x.classList.toggle('on', k===i); });
+    }, {passive:true});
+  }
+  if(!dots._navBound){
+    dots._navBound = true;
+    dots.addEventListener('click', function(e){
+      var k = Array.prototype.indexOf.call(dots.children, e.target); if(k < 0) return;
+      var c = box.children[k]; if(c) box.scrollTo({left:c.offsetLeft - box.offsetLeft, behavior: reduce ? 'auto' : 'smooth'});
+    });
+  }
+}
 function swipeHandler(target, onLeft, onRight){ var sx = null; target.addEventListener('pointerdown', function(e){ sx = e.clientX; }); target.addEventListener('pointerup', function(e){ if(sx === null) return; var dx = e.clientX - sx; sx = null; if(dx < -40) onLeft(); else if(dx > 40) onRight(); }); }

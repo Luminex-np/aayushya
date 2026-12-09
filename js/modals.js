@@ -9,6 +9,7 @@ function closeModal(id){ $(id).classList.remove('open'); if(modalCb[id]) modalCb
 });
 document.addEventListener('keydown', function(e){
   if(viewer.classList.contains('open')){ if(e.key === 'ArrowRight') showViewer(vIdx+1); if(e.key === 'ArrowLeft') showViewer(vIdx-1); if(e.key === 'Escape') closeViewer(); return; }
+  if($('photoModal').classList.contains('open')) return;
   if($('chModal').classList.contains('open')){ if(e.key === 'ArrowRight') openChapter(chIdx+1); if(e.key === 'ArrowLeft') openChapter(chIdx-1); }
   if(e.key !== 'Escape') return;
   ['letterModal','memModal','secretModal','chModal','pcModal','tkModal'].forEach(function(id){ if($(id).classList.contains('open')) closeModal(id); });
