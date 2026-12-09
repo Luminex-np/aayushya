@@ -536,7 +536,6 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 .spol figcaption{position:absolute;left:12px;right:12px;bottom:12px;font-family:var(--display);font-style:italic;font-size:1.15rem;color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .roulette.landed{animation:landed .9s var(--ease)}
 @keyframes landed{0%{transform:scale(1)}30%{transform:scale(1.06);text-shadow:0 0 24px rgba(212,178,104,.6)}100%{transform:scale(1)}}
-.hearts-box{grid-column:1/-1}
 .love-env{position:relative;width:168px;height:108px;border:0;padding:0;cursor:pointer;background:linear-gradient(155deg,#fffaf0,#efe1c4);border-radius:8px;box-shadow:0 16px 30px -18px rgba(80,58,28,.7),inset 0 0 0 1px rgba(183,154,92,.35);transition:transform .5s var(--ease),box-shadow .5s}
 .love-env:hover{transform:translateY(-5px) rotate(-1deg);box-shadow:0 22px 34px -16px rgba(80,58,28,.7)}
 .le-flap{position:absolute;inset:0 0 auto;height:56px;background:linear-gradient(160deg,#fdf6e7,#e8d8b7);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:8px 8px 0 0;transform-origin:top;transition:transform .8s var(--ease)}
