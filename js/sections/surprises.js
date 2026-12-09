@@ -37,7 +37,6 @@ function renderCoupons(){
     b.addEventListener('click', function(){ openTicket(k, i); }); box.appendChild(b); });
   if(CAN_WRITE){ var a = el('button','ticket add'); a.type = 'button'; a.innerHTML = '<b>+</b>New coupon'; a.addEventListener('click', function(){ openRoom('coupons','new'); }); box.appendChild(a); }
 }
-$('sillyAdd').addEventListener('click', function(){ openRoom('silly','new'); });
 function openTicket(k, i){ tkCur = k; var big = $('tkBig'); big.textContent = ''; big.appendChild(ticketEl(k, i, 'div')); $('tkUse').hidden = !!k.used; openModal('tkModal','tkClose'); }
 $('tkUse').addEventListener('click', function(){
   var k = tkCur; if(!k) return; if(!CAN_WRITE){ toast('Only the two of you can use a coupon.'); return; }
