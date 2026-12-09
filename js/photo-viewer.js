@@ -36,6 +36,9 @@ function setupGallery(box, dots, items, caption){
   });
   if(dots.children[0]) dots.children[0].classList.add('on');
 }
+$('photoModal').addEventListener('click', function(e){
+  if(e.target === $('photoModal') || e.target === $('phStage')) closeModal('photoModal');
+});
 $('phClose').addEventListener('click', function(){ closeModal('photoModal'); });
 $('phPrev').addEventListener('click', function(){ showPhoto(phIdx-1); });
 $('phNext').addEventListener('click', function(){ showPhoto(phIdx+1); });
