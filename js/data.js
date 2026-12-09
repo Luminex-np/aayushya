@@ -39,7 +39,7 @@ function loadData(){
     CAN_WRITE = !!(USER && (USER.canEdit() || USER.can('data.write') !== false)); IS_OWNER = !!(USER && USER.isOwner());
     renderAll();
     var loadTimer = setTimeout(function(){ toast('Our world is taking a moment to load.'); }, 10000);
-    DB.doc('site/config').onSnapshot(function(s){ if(!s.exists) return; S.cfg = Object.assign({}, DEFAULT_CFG, s.data()); computeViews(); renderMoons(); renderCelebrations(); renderDreams(); renderFinal(); renderTravel(); if($('room').classList.contains('open') && roomTab==='config') renderRoom(); }, function(){});
+    DB.doc('site/config').onSnapshot(function(s){ if(!s.exists) return; S.cfg = Object.assign({}, DEFAULT_CFG, s.data()); computeViews(); renderMoons(); renderCelebrations(); renderDreams(); renderFinal(); renderTravel(); if(window.__musicUpdate) window.__musicUpdate(); if($('room').classList.contains('open') && roomTab==='config') renderRoom(); }, function(){});
     COLLS.forEach(function(c){
       DB.collection(c).orderBy('order').onSnapshot(function(snap){
         if(!snap.metadata.fromCache) clearTimeout(loadTimer);

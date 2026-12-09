@@ -40,6 +40,8 @@
   </div>
   <a href="#room" class="room-btn room-link" hidden>Private room</a>
 </nav>
+<button class="music-btn" id="musicBtn" type="button" aria-label="Turn music on" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></button>
+<audio id="siteMusic" loop preload="none"></audio>
 <nav class="dock glass ondark" id="dock" aria-label="Quick"><span class="liquid" id="dockLiquid" aria-hidden="true"></span>
   <button type="button" data-go="top" data-k="top"><svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15.5A8 8 0 0 1 15 3z"/></svg>Moon</button>
   <a href="#time" data-k="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Time</a>
@@ -333,6 +335,7 @@
 <script src="js/modals.js"></script>
 <script src="js/photo-viewer.js"></script>
 <script src="js/letter-surprise.js"></script>
+<script src="js/music.js"></script>
 <script src="js/sections/always.js"></script>
 <script src="js/data.js"></script>
 <script src="js/admin.js"></script>
