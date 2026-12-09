@@ -5,6 +5,7 @@ resources/
 # Local-only docs and launchers - kept on this computer only
 *.md
 *.cmd
+/soundtrack.mp3
 
 # Publishing tools - kept on this computer only
 Publish to GitHub.cmd
