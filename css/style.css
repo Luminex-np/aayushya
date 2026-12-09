@@ -570,6 +570,7 @@ button.ticket:hover{transform:rotate(0) translateY(-4px)}
 .le-pocket{position:absolute;inset:auto 0 0;height:52px;background:linear-gradient(160deg,#f7ecd6,#e6d4af);clip-path:polygon(0 100%,100% 100%,50% 0);border-radius:0 0 8px 8px}
 .le-seal{position:absolute;z-index:2;left:50%;top:48px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#c4574a,#8e2b2b);color:#fde7c9;font-family:var(--display);font-size:.8rem;box-shadow:0 4px 10px rgba(90,20,20,.35)}
 .letter-paper{max-width:620px;text-align:center;background:linear-gradient(160deg,rgba(255,253,248,.96),rgba(250,242,226,.94))}
+.ol-greeting{font-family:var(--display);font-style:italic;font-size:clamp(1.3rem,3.5vw,1.7rem);color:var(--ink);text-align:left;max-width:46ch;margin:0 auto 14px}
 .letter-paper #olMoon{width:56px;height:56px;margin:0 auto 4px;display:block}
 .ol-when{font-family:var(--display);font-style:italic;color:var(--gold-ink);font-size:.9rem;margin:0 0 18px}
 .ol-lines{text-align:left;max-width:46ch;margin:0 auto 22px}
