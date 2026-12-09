@@ -69,7 +69,7 @@ function renderHunt(pop){
   var row = $('heartRow'); row.textContent = '';
   for(var i=1;i<=5;i++){ var on = found.indexOf(String(i)) > -1, s = document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 24 24'); s.setAttribute('class', 'hslot' + (on ? ' on' : '') + (pop === String(i) ? ' pop' : '')); s.innerHTML = '<use href="#i-heart"/>'; row.appendChild(s); }
   row.setAttribute('aria-label', found.length + ' of 5 hearts found');
-  $('secretBtn').hidden = found.length < 5;
+  $('secretBtn').hidden = found.length < 5; $('heartHint').hidden = found.length >= 5;
   document.querySelectorAll('.hh').forEach(function(h){ h.classList.toggle('found', found.indexOf(h.dataset.h) > -1); });
 }
 function openSecret(){ var b = $('smBody'); b.textContent = ''; b.appendChild(words(S.cfg.secret, 'Write the secret in the Private room, under Dates and words.')); openModal('secretModal','smClose'); }
@@ -78,3 +78,49 @@ document.querySelectorAll('.hh').forEach(function(h){ h.addEventListener('click'
   if(found.indexOf(h.dataset.h) === -1){ found.push(h.dataset.h); ls('aayushya_hearts', found); renderHunt(h.dataset.h); heartBurst(e.clientX, e.clientY, found.length === 5 ? 22 : 8); toast(found.length < 5 ? 'You found a heart. ' + (5 - found.length) + ' to go.' : 'All five found.'); if(found.length === 5) setTimeout(openSecret, 900); }
 }); });
 renderHunt();
+
+// Hint: take you to the section holding the next heart and make it glow for a moment
+$('heartHint').addEventListener('click', function(){
+  var next = ['1','2','3','4','5'].filter(function(id){ return found.indexOf(id) === -1; })[0];
+  if(!next){ toast('You found them all.'); return; }
+  var h = document.querySelector('.hh[data-h="' + next + '"]'); if(!h) return;
+  var sec = h.closest('section'), title = sec && sec.querySelector('h2') ? sec.querySelector('h2').textContent.trim().replace(/[.\s]+$/, '') : '';
+  if(sec && sec.scrollIntoView) sec.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'center'});
+  h.classList.add('hint'); toast('Look in: ' + (title || 'the page') + '.');
+  setTimeout(function(){ h.classList.remove('hint'); }, 3500);
+});
+
+// Catch the hearts: a small 20-second game, no data or login needed
+var catchTimer = null, catchSpawn = null, catchScore = 0, catchLeft = 0, catchRunning = false;
+function catchBest(){ return Number(ls('aayushya_catch_best') || 0); }
+function showCatchBest(){ $('catchBest').textContent = 'Best: ' + catchBest(); }
+function spawnHeart(){
+  var a = $('catchArea'), s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('viewBox','0 0 24 24'); s.setAttribute('class','cath'); s.innerHTML = '<use href="#i-heart"/>';
+  s.style.left = (8 + Math.random()*Math.max(1, a.clientWidth - 60)) + 'px';
+  s.style.top = (8 + Math.random()*Math.max(1, a.clientHeight - 60)) + 'px';
+  s.addEventListener('click', function(){
+    if(!catchRunning) return; catchScore++; $('catchScore').textContent = catchScore;
+    if(reduce || !s.animate){ s.remove(); return; }
+    s.style.pointerEvents = 'none';
+    s.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.8)',opacity:0}], {duration:300, easing:'ease-out'}).onfinish = function(){ s.remove(); };
+  });
+  a.appendChild(s);
+  setTimeout(function(){ if(s.parentNode) s.remove(); }, 1200);
+}
+function startCatch(){
+  if(catchRunning) return; catchRunning = true; catchScore = 0; catchLeft = 20;
+  $('catchScore').textContent = '0'; $('catchMsg').textContent = 'Go!'; $('catchStart').textContent = 'Playing…';
+  catchSpawn = setInterval(spawnHeart, 420); spawnHeart();
+  catchTimer = setInterval(function(){
+    catchLeft--; $('catchMsg').textContent = catchLeft + 's left';
+    if(catchLeft <= 0){
+      clearInterval(catchTimer); clearInterval(catchSpawn); catchRunning = false;
+      var prev = catchBest(); if(catchScore > prev) ls('aayushya_catch_best', catchScore);
+      var word = catchScore === 1 ? ' heart' : ' hearts';
+      $('catchStart').textContent = 'Play again'; $('catchMsg').textContent = catchScore + word + ' caught!'; showCatchBest();
+      toast(catchScore > prev ? 'New best: ' + catchScore + '!' : 'You caught ' + catchScore + word + '.');
+    }
+  }, 1000);
+}
+$('catchStart').addEventListener('click', startCatch); showCatchBest();
