@@ -63,7 +63,7 @@ if('IntersectionObserver' in window) new IntersectionObserver(function(es){ gVis
 /* postcard popup */
 function openPostcard(t){
   var c = $('pcCard'); c.classList.remove('flip'); c.textContent = ''; c.setAttribute('aria-label', (t.place||'') + '. Tap to turn the postcard over.');
-  var front = el('div','face front'); front.appendChild(media(t.photo,false,t.place) || placeholder()); var lbl = el('div','lbl'); lbl.appendChild(el('span',null,t.region||'')); lbl.appendChild(el('b',null,t.place||'')); front.appendChild(lbl);
+  var front = el('div','face front'), pic = media(t.photo,false,t.place) || placeholder(); if(t.photo) makeZoomable(pic, [{id:t.photo, video:false, caption:t.place}], 0, t.place); front.appendChild(pic); var lbl = el('div','lbl'); lbl.appendChild(el('span',null,t.region||'')); lbl.appendChild(el('b',null,t.place||'')); front.appendChild(lbl);
   var back = el('div','face back'); back.appendChild(el('div','msg', t.why || ''));
   var addr = el('div','addr'); addr.appendChild(el('span',null,'To')); addr.appendChild(el('b',null,'Aayush & Sandhya')); addr.appendChild(el('span',null, STATUS_TEXT[t.status||'dream'])); back.appendChild(addr);
   back.appendChild(el('div','stampbox', inNepal(t) ? 'Nepal' : (t.region || 'Abroad')));

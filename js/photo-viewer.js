@@ -17,6 +17,15 @@ function showPhoto(i){
     dots.appendChild(d);
   }
 }
+function makeZoomable(fig, items, i, caption){
+  if(!fig) return fig;
+  fig.classList.add('zoomable');
+  fig.addEventListener('click', function(e){ e.stopPropagation(); openPhotoViewer(items, i, caption); });
+  return fig;
+}
+function asPhotoItems(list){
+  return (list || []).filter(function(x){ return x && (x.photo || x.id); }).map(function(x){ return {id:x.photo || x.id, video:!!x.video, caption:x.caption || x.title || x.place || x.text || ''}; });
+}
 function openPhotoViewer(items, i, caption){
   phItems = items || []; if(!phItems.length) return;
   showPhoto(i);

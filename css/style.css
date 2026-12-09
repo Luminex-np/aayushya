@@ -426,6 +426,12 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 .gallery .frame.zoomable{cursor:zoom-in}
 .gallery .frame.zoomable::after{content:"\2922";position:absolute;top:10px;right:12px;color:#fff4dc;font-size:1rem;text-shadow:0 1px 6px rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
 .gallery .frame.zoomable:hover::after{opacity:.9}
+.frame.zoomable{cursor:zoom-in}
+.spol{cursor:grab}
+.spol:active{cursor:grabbing}
+.hb2{position:fixed;z-index:101;width:14px;height:14px;fill:var(--gold);pointer-events:none}
+#secretModal.open .paper{animation:secretpop .8s var(--ease)}
+@keyframes secretpop{from{transform:scale(.82) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------- Surprises ---------- */
 .surprise-grid{display:grid;gap:22px;margin-top:40px}

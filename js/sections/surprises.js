@@ -4,17 +4,24 @@
 var sillyPile = $('sillyPile'), sillyLast = -1, sillyBusy = false;
 function sillyList(){ return sorted(S.silly).filter(function(s){ return s.photo; }); }
 function pickSilly(){ var l = sillyList(); if(!l.length) return null; var i = 0; if(l.length > 1){ do { i = Math.floor(Math.random()*l.length); } while(i === sillyLast); } sillyLast = i; return l[i]; }
-function sillyCard(it){
+function sillyCard(it, list){
   var f = el('figure','spol'); f.style.setProperty('--r', (Math.random()*16-8).toFixed(1)+'deg'); f.style.setProperty('--x', ((Math.random()*18-9)|0)+'px'); f.style.setProperty('--y', ((Math.random()*12-6)|0)+'px');
-  var inn = el('div','in'); inn.appendChild(media(it && it.photo, false, it && it.caption) || placeholder()); f.appendChild(inn); f.appendChild(el('figcaption', null, (it && it.caption) || '')); return f;
+  var inn = el('div','in'); inn.appendChild(media(it && it.photo, false, it && it.caption) || placeholder()); f.appendChild(inn); f.appendChild(el('figcaption', null, (it && it.caption) || ''));
+  if(it && it.photo) makeZoomable(inn, asPhotoItems(list || [it]), list ? Math.max(0, list.indexOf(it)) : 0, it.caption);
+  var sx = null;
+  f.addEventListener('pointerdown', function(e){ if(this !== sillyPile.lastElementChild) return; sx = e.clientX; });
+  f.addEventListener('pointerup', function(e){ if(sx === null) return; var dx = e.clientX - sx; sx = null; if(Math.abs(dx) > 60) tossSilly(dx < 0 ? -1 : 1); });
+  f.addEventListener('pointercancel', function(){ sx = null; });
+  return f;
 }
-function renderSilly(){ sillyPile.textContent = ''; for(var k=0;k<3;k++) sillyPile.appendChild(sillyCard(pickSilly())); }
-$('sillyBtn').addEventListener('click', function(){
+function renderSilly(){ sillyPile.textContent = ''; var list = sillyList(); for(var k=0;k<3;k++) sillyPile.appendChild(sillyCard(pickSilly(), list)); }
+function tossSilly(dir){
   var top = sillyPile.lastElementChild; if(sillyBusy || !top) return; sillyBusy = true;
-  var dir = Math.random() < .5 ? -1 : 1, done = function(){ top.remove(); sillyPile.insertBefore(sillyCard(pickSilly()), sillyPile.firstChild); sillyBusy = false; };
+  var list = sillyList(), done = function(){ top.remove(); sillyPile.insertBefore(sillyCard(pickSilly(), list), sillyPile.firstChild); sillyBusy = false; };
   if(reduce || !top.animate){ done(); return; }
   top.animate([{transform:getComputedStyle(top).transform, opacity:1},{transform:'translate('+(dir*120)+'%,-24%) rotate('+(dir*38)+'deg)', opacity:0}], {duration:620, easing:'cubic-bezier(.5,0,.75,0)', fill:'forwards'}).onfinish = done;
-});
+}
+$('sillyBtn').addEventListener('click', function(){ tossSilly(Math.random() < .5 ? -1 : 1); });
 
 // Love coupons: real tickets, a red stamp when one is used
 var tkCur = null;
@@ -47,6 +54,16 @@ $('spinBtn').addEventListener('click', function(){
 });
 
 // Five hidden hearts
+function heartBurst(x, y, n){
+  if(reduce || !document.body.animate) return;
+  for(var i=0;i<(n||8);i++){
+    var h = document.createElementNS('http://www.w3.org/2000/svg','svg'); h.setAttribute('viewBox','0 0 24 24'); h.setAttribute('class','hb2');
+    h.innerHTML = '<use href="#i-heart"/>'; h.style.left = x + 'px'; h.style.top = y + 'px'; document.body.appendChild(h);
+    var a = Math.random()*Math.PI*2, d = 45 + Math.random()*95;
+    var anim = h.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:'translate(calc(-50% + '+(Math.cos(a)*d).toFixed(0)+'px), calc(-50% + '+(Math.sin(a)*d).toFixed(0)+'px)) scale(1.15) rotate('+((Math.random()*90-45)|0)+'deg)',opacity:0}], {duration:750+Math.random()*500, easing:'ease-out'});
+    anim.onfinish = function(){ h.remove(); };
+  }
+}
 var found = ls('aayushya_hearts') || [];
 function renderHunt(pop){
   var row = $('heartRow'); row.textContent = '';
@@ -57,7 +74,7 @@ function renderHunt(pop){
 }
 function openSecret(){ var b = $('smBody'); b.textContent = ''; b.appendChild(words(S.cfg.secret, 'Write the secret in the Private room, under Dates and words.')); openModal('secretModal','smClose'); }
 $('secretBtn').addEventListener('click', openSecret);
-document.querySelectorAll('.hh').forEach(function(h){ h.addEventListener('click', function(){
-  if(found.indexOf(h.dataset.h) === -1){ found.push(h.dataset.h); ls('aayushya_hearts', found); renderHunt(h.dataset.h); toast(found.length < 5 ? 'You found a heart. ' + (5 - found.length) + ' to go.' : 'All five found.'); if(found.length === 5) setTimeout(openSecret, 700); }
+document.querySelectorAll('.hh').forEach(function(h){ h.addEventListener('click', function(e){
+  if(found.indexOf(h.dataset.h) === -1){ found.push(h.dataset.h); ls('aayushya_hearts', found); renderHunt(h.dataset.h); heartBurst(e.clientX, e.clientY, found.length === 5 ? 22 : 8); toast(found.length < 5 ? 'You found a heart. ' + (5 - found.length) + ' to go.' : 'All five found.'); if(found.length === 5) setTimeout(openSecret, 900); }
 }); });
 renderHunt();

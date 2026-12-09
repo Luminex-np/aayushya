@@ -6,7 +6,8 @@
 window.__staticClaude = (function(){
   if(!/^https?:$/.test(location.protocol) || !window.crypto || !crypto.subtle) return null;
   var MANIFEST = 'private/manifest.json', VERIFY = 'AAYUSHYA_OK_V1', KEY_STORE = 'aay_static_key';
-  var M = null, KEY = null, DBDATA = null, URLS = {}, listeners = [], manifestP = null, readyP = null;
+  var M = null, KEY = null, DBDATA = null, URLS = {}, MEDIA = {}, LOADING = {}, observer = null, listeners = [], manifestP = null, readyP = null;
+  var PLACEHOLDER = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 
   function b64ToBytes(s){
     var bin = atob(String(s).replace(/-/g,'+').replace(/_/g,'/')), out = new Uint8Array(bin.length);
@@ -21,7 +22,10 @@ window.__staticClaude = (function(){
     if(manifestP) return manifestP;
     manifestP = fetch(MANIFEST, {cache:'no-store'}).then(function(r){
       if(!r.ok) return false;
-      return r.json().then(function(j){ M = j; return !!(j && j.salt && j.verifier && j.db && j.media); }).catch(function(){ return false; });
+      return r.json().then(function(j){
+        M = j; MEDIA = {}; (j && j.media || []).forEach(function(it){ MEDIA[it.id] = it; });
+        return !!(j && j.salt && j.verifier && j.db && j.media);
+      }).catch(function(){ return false; });
     }).catch(function(){ manifestP = null; return false; });
     return manifestP;
   }
@@ -38,19 +42,39 @@ window.__staticClaude = (function(){
   function fetchFile(p){ return fetch(url(p), {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('Could not load the private content.'); return r.arrayBuffer(); }); }
 
   function notify(){ listeners.slice().forEach(function(f){ try{ f(); }catch(e){ console.error(e); } }); }
+  function loadMedia(id){
+    if(URLS[id]) return Promise.resolve(URLS[id]);
+    if(LOADING[id]) return LOADING[id];
+    var it = MEDIA[id]; if(!it) return Promise.resolve('');
+    LOADING[id] = fetchFile(it.file).then(function(buf){ return dec(KEY, buf, it.iv); }).then(function(buf){
+      URLS[id] = URL.createObjectURL(new Blob([buf], {type: it.type || 'application/octet-stream'}));
+      Array.prototype.forEach.call(document.querySelectorAll('[data-media="' + id + '"]'), function(el){
+        el.src = URLS[id]; if(el.tagName === 'VIDEO') el.load(); if(observer) observer.unobserve(el);
+      });
+      return URLS[id];
+    })['catch'](function(){ delete LOADING[id]; return ''; });
+    return LOADING[id];
+  }
+  function loadMediaElement(el, id){
+    if(URLS[id]){ el.src = URLS[id]; if(el.tagName === 'VIDEO') el.load(); return; }
+    if(!MEDIA[id]) return;
+    if(!observer && 'IntersectionObserver' in window){
+      observer = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){ if(en.isIntersecting){ var e = en.target; observer.unobserve(e); loadMedia(e.getAttribute('data-media')); } });
+      }, {rootMargin:'300px'});
+    }
+    if(observer) observer.observe(el); else loadMedia(id);
+  }
   function ensureReady(){
     if(readyP) return readyP;
     if(!KEY) return Promise.reject(new Error('Not signed in.'));
     readyP = fetchFile(M.db.file).then(function(buf){ return dec(KEY, buf, M.db.iv); })
       .then(function(buf){ DBDATA = JSON.parse(new TextDecoder().decode(buf)); })
       .then(function(){
-        return Promise.all((M.media || []).map(function(it){
-          return fetchFile(it.file).then(function(buf){ return dec(KEY, buf, it.iv); }).then(function(buf){
-            URLS[it.id] = URL.createObjectURL(new Blob([buf], {type: it.type || 'application/octet-stream'}));
-          });
-        }));
+        window.__mediaUrl = function(id){ return URLS[id] || PLACEHOLDER; };
+        window.__mediaLoad = loadMediaElement;
+        notify();
       })
-      .then(function(){ window.__mediaUrl = function(id){ return URLS[id] || ''; }; notify(); })
       .catch(function(e){ readyP = null; DBDATA = null; URLS = {}; throw e; });
     return readyP;
   }
@@ -86,8 +110,9 @@ window.__staticClaude = (function(){
   function logout(){
     try{ sessionStorage.removeItem(KEY_STORE); }catch(e){}
     Object.keys(URLS).forEach(function(id){ try{ URL.revokeObjectURL(URLS[id]); }catch(e){} });
-    URLS = {}; DBDATA = null; KEY = null; readyP = null;
-    delete window.__mediaUrl;
+    URLS = {}; DBDATA = null; KEY = null; readyP = null; LOADING = {};
+    if(observer){ observer.disconnect(); observer = null; }
+    delete window.__mediaUrl; delete window.__mediaLoad;
     return Promise.resolve();
   }
   function listen(f, err){

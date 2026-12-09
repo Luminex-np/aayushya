@@ -26,7 +26,7 @@ function openLetter(l, env){
   var show = function(body){
     $('lmOwner').hidden = !sealed; $('lmOwner').textContent = sealed ? 'Only you can see this. ' + (l.to || 'They') + ' can open it on ' + fmtLong.format(l.unlockAt) + '.' : '';
     $('lmDate').textContent = l.unlockAt ? fmtLong.format(l.unlockAt) : ''; $('lmTitle').textContent = l.title || '';
-    var ph = $('lmPhoto'); ph.textContent = ''; if(l.photo) ph.appendChild(frame(l.photo,'3/2',l.title));
+    var ph = $('lmPhoto'); ph.textContent = ''; if(l.photo) makeZoomable(ph.appendChild(frame(l.photo,'3/2',l.title)), [{id:l.photo, video:false, caption:l.title}], 0, l.title);
     var b = $('lmBody'); b.textContent = ''; b.appendChild(words(body, 'Write it in the Private room, under Letters.')); $('lmSig').textContent = l.from || '';
     setTimeout(function(){ openModal('letterModal','lmClose', function(){ env.classList.remove('open'); }); }, reduce ? 0 : 1100);
     if(!sealed){ ls(readKey(l.id), true); tickLetters(Date.now()); }

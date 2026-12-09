@@ -24,7 +24,7 @@ function renderWishes(){
     if(it.date){ var dd = new Date(it.date+'T00:00:00Z'); if(!isNaN(dd)) meta.push('By ' + fmtDay.format(dd)); }
     if(it.done && it.doneAt) meta.push('Done ' + fmtLong.format(it.doneAt));
     if(meta.length) tx.appendChild(el('div','meta', meta.join(' · '))); if(it.note) tx.appendChild(el('div','note', it.note));
-    if(it.photo){ var f = frame(it.photo,'3/2',it.text); f.style.marginTop = '10px'; f.style.maxWidth = '260px'; tx.appendChild(f); }
+    if(it.photo){ var f = frame(it.photo,'3/2',it.text); f.style.marginTop = '10px'; f.style.maxWidth = '260px'; makeZoomable(f, [{id:it.photo, video:false, caption:it.text}], 0, it.text); tx.appendChild(f); }
     li.appendChild(mk); li.appendChild(tx); list.appendChild(li);
   });
 }

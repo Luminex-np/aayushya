@@ -77,8 +77,13 @@ function moonSvg(){ return '<svg viewBox="0 0 24 24"><use href="#i-moon"/></svg>
 function placeholder(){ var d = el('div','ph'); d.innerHTML = moonSvg(); return d; }
 function media(id, isVideo, alt){
   if(!id) return null;
-  if(isVideo){ var v = el('video'); v.src = photoUrl(id); v.controls = true; v.playsInline = true; v.preload = 'metadata'; return v; }
-  var i = el('img'); i.src = photoUrl(id); i.alt = alt || ''; i.loading = 'lazy'; i.decoding = 'async'; i.draggable = false; return i;
+  var elm;
+  if(isVideo){ elm = el('video'); elm.controls = true; elm.playsInline = true; elm.preload = 'metadata'; }
+  else { elm = el('img'); elm.alt = alt || ''; elm.loading = 'lazy'; elm.decoding = 'async'; elm.draggable = false; }
+  elm.src = photoUrl(id);
+  elm.setAttribute('data-media', id);
+  if(window.__mediaLoad) window.__mediaLoad(elm, id);
+  return elm;
 }
 function frame(id, ar, alt){ var f = el('figure','frame'); if(ar) f.style.setProperty('--ar', ar); f.appendChild(media(id, false, alt) || placeholder()); return f; }
 function words(body, prompt){

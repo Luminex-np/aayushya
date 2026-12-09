@@ -54,7 +54,7 @@ hs.addEventListener('keydown', function(e){ var n = hItems.length; if(e.key==='A
 hMain.addEventListener('click', function(){ if(hDrag && hDrag.moved) return; openViewer(hActive); });
 if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ var v = es[0].isIntersecting; if(v && !hVisible){ hVisible = true; hLast = 0; requestAnimationFrame(heartLoop); } hVisible = v; }).observe(hs); }
 var vIdx = 0, viewer = $('viewer');
-function showViewer(i){ var n = hItems.length; vIdx = ((i % n) + n) % n; var it = hItems[vIdx], st = $('vStage'); st.textContent = ''; st.appendChild(media(it.photo, false, it.caption) || placeholder()); $('vCap').textContent = it.caption || ''; $('vDate').textContent = it.date || ''; $('vCount').textContent = (vIdx+1) + ' / ' + n; goTo(vIdx); }
+function showViewer(i){ var n = hItems.length; vIdx = ((i % n) + n) % n; var it = hItems[vIdx], st = $('vStage'); st.textContent = ''; var pic = media(it.photo, false, it.caption) || placeholder(); if(it.photo) makeZoomable(pic, asPhotoItems(hItems), vIdx, it.caption); st.appendChild(pic); $('vCap').textContent = it.caption || ''; $('vDate').textContent = it.date || ''; $('vCount').textContent = (vIdx+1) + ' / ' + n; goTo(vIdx); }
 function openViewer(i){ lastFocus = document.activeElement; showViewer(i); viewer.classList.add('open'); setTimeout(function(){ $('vClose').focus(); }, 50); }
 function closeViewer(){ viewer.classList.remove('open'); if(lastFocus && lastFocus.focus) lastFocus.focus(); }
 $('vClose').addEventListener('click', closeViewer);
