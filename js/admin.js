@@ -8,8 +8,8 @@ var SCHEMAS = {
     ['sCity',"Sandhya's city",'text'],['sLat','Latitude','number'],['sLon','Longitude','number'],
     ['dreamsPlaces','Future: places we want to visit','textarea'],['dreamsDo','Future: experiences we want to have','textarea'],['dreamsDistance','Future: closing the distance','textarea'],['dreamsHome','Future: our first home','textarea'],['dreamsDay','Future: a perfect ordinary day','textarea'],['dreamsTraditions','Future: traditions we will start','textarea'],['dreamsPromises','Future: promises we are making','textarea'],['dreamsHope','Future: our hopes and dreams','textarea'],
     ['finalText','The last words of the site (a blank line makes a pause)','textarea'],
-    ['letterLines','A letter from us - write one feeling or sentence per line (used in Dear Future)','textarea'],
-    ['soundtrack','Soundtrack file - put an MP3 in the audio/ folder and type its path, e.g. audio/river-flows-in-you.mp3 (blank = silence)','text'],
+    ['letterLines','A letter from us','textarea'],
+    ['soundtrack','Soundtrack file','text'],
     ['secret','Secret message, shown when all five hidden hearts are found','textarea']]},
   memories:{label:'Memories', titleKey:'title', fields:[['title','Title','text'],['date','Date, as you want it shown','text'],['caption','Short caption','text'],['body','Your words','textarea'],['location','Location','text'],['photos','Photos','photos'],['video','Video (optional)','video'],['prompt','Hint, shown only to you until you write','text']]},
   moments:{label:'Heart moments', titleKey:'caption', fields:[['photo','Photo','photo'],['caption','Caption','text'],['date','Date','text']]},
@@ -18,7 +18,6 @@ var SCHEMAS = {
   bucket:{label:'Bucket list', titleKey:'text', fields:[['text','Activity','text'],['date','Target date (optional)','date'],['note','Note','textarea'],['done','Done','check'],['photo','Photo','photo']]},
   travel:{label:'Travel', titleKey:'place', fields:[['place','Place','text'],['region','Region or country','text'],['why','Why we want to go (back of the postcard)','text'],['status','Status','select',['dream','planned','been']],['visitedAt','Visited on','date'],['lat','Latitude (pins it on the map or globe; in Google Maps, right-click a place to copy its coordinates)','number'],['lon','Longitude','number'],['photo','Photo (front of the postcard)','photo']]},
   silly:{label:'Silly photos', titleKey:'caption', fields:[['photo','Photo','photo'],['caption','Caption (optional)','text']]},
-  coupons:{label:'Love coupons', titleKey:'text', fields:[['text','Good for','text'],['used','Used','check']]},
   ideas:{label:'Date ideas', titleKey:'text', fields:[['text','Idea','text']]}
 };
 var roomTab = 'config', roomEdit = null, ASSETS = null;
@@ -48,7 +47,7 @@ function renderRoom(){
     var r = el('div','ritem'), th = el('div','thumb'), pid = it.photo || (it.photos && it.photos[0]); if(pid) th.appendChild(media(pid,false,'')); r.appendChild(th);
     var t = el('div','rt', it[sch.titleKey] || '(untitled)'), sub = '';
     if(roomTab === 'letters') sub = it.unlockAt ? (it.unlockAt > Date.now() ? 'Sealed until ' + fmtLong.format(it.unlockAt) : 'Opened ' + fmtLong.format(it.unlockAt)) : 'Open now';
-    if(roomTab === 'bucket') sub = it.done ? 'Done' : 'Not yet'; if(roomTab === 'travel') sub = STATUS_TEXT[it.status||'dream']; if(roomTab === 'coupons') sub = it.used ? 'Used' : 'Not used';
+    if(roomTab === 'bucket') sub = it.done ? 'Done' : 'Not yet'; if(roomTab === 'travel') sub = STATUS_TEXT[it.status||'dream'];
     if(roomTab === 'memories' || roomTab === 'chapters') sub = (it.kind === 'date' ? 'Date · ' : '') + (it.body ? 'Written' : 'Waiting for your words');
     if(sub) t.appendChild(el('span','rs',sub)); r.appendChild(t);
     var up = el('button','icon-btn','↑'); up.type='button'; up.setAttribute('aria-label','Move up'); up.disabled = i===0; up.addEventListener('click', function(){ swapOrder(roomTab, items[i-1], it); });
@@ -116,7 +115,6 @@ function buildForm(coll, id, item){
     if(coll === 'config'){ if(!out.together){ err.textContent = 'The day you met is needed for the timer.'; return; }
       sv.disabled = true; DB.doc('site/config').set(Object.assign({}, S.cfg, out)).then(function(){ toast('Saved.'); sv.disabled = false; }).catch(function(){ toast('Could not save. Try again.'); sv.disabled = false; }); return; }
     if(coll === 'bucket') out.doneAt = out.done ? (item.doneAt || Date.now()) : null;
-    if(coll === 'coupons') out.usedAt = out.used ? (item.usedAt || Date.now()) : null;
     var pSealed = Promise.resolve();
     if(coll === 'letters'){ var future = out.unlockAt && out.unlockAt > Date.now(); out.released = !future;
       if(lockedLetter){ delete out.body; out.unlockAt = item.unlockAt; out.released = false; }

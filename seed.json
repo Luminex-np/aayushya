@@ -344,33 +344,6 @@
    "photo": ""
   }
  },
- "coupons": {
-  "k1": {
-   "order": 1,
-   "text": "One long call, and I never hang up first.",
-   "used": false
-  },
-  "k2": {
-   "order": 2,
-   "text": "A whole day where you choose everything.",
-   "used": false
-  },
-  "k3": {
-   "order": 3,
-   "text": "Breakfast, made by me.",
-   "used": false
-  },
-  "k4": {
-   "order": 4,
-   "text": "One honest compliment, every day for a week.",
-   "used": false
-  },
-  "k5": {
-   "order": 5,
-   "text": "A surprise visit, whenever you need it.",
-   "used": false
-  }
- },
  "ideas": {
   "i1": {
    "order": 1,

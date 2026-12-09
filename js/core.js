@@ -41,7 +41,6 @@ var DEF = {
     {id:'t6',order:6,place:'A dream destination',region:'Somewhere far',why:'Our first trip abroad.',status:'dream'}
   ],
   silly:[],
-  coupons:['One long call, and I never hang up first.','A whole day where you choose everything.','Breakfast, made by me.','One honest compliment, every day for a week.','A surprise visit, whenever you need it.'].map(function(t,i){ return {id:'k'+(i+1),order:i+1,text:t,used:false}; }),
   ideas:['Watch the same film on a call, pressed play together.','Cook the same dish in two kitchens.','Write each other a letter tonight.','Stargaze from two cities at 9 PM.','Plan our next trip, one place each.','Make a playlist for each other.','Morning walk, phones on, no talking needed.','Answer twenty questions we have never asked.'].map(function(t,i){ return {id:'i'+(i+1),order:i+1,text:t}; })
 };
 var S = { cfg:Object.assign({},DEFAULT_CFG) }; Object.keys(DEF).forEach(function(k){ S[k] = DEF[k]; });

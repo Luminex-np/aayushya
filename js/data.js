@@ -1,8 +1,8 @@
 'use strict';
 /* ================= Data ================= */
-var COLLS = ['memories','moments','chapters','letters','bucket','travel','silly','coupons','ideas'];
-var RENDER = { memories:renderMemories, moments:renderMoments, chapters:renderChapters, letters:renderLetters, bucket:renderWishes, travel:renderTravel, silly:renderSilly, coupons:renderCoupons, ideas:function(){} };
-function renderAll(){ renderMoments(); renderMemories(); renderChapters(); renderWishes(); renderTravel(); renderCelebrations(); renderDreams(); renderLetters(); renderCoupons(); renderSilly(); renderFinal(); applyAccess(); if($('room').classList.contains('open')) renderRoom(); }
+var COLLS = ['memories','moments','chapters','letters','bucket','travel','silly','ideas'];
+var RENDER = { memories:renderMemories, moments:renderMoments, chapters:renderChapters, letters:renderLetters, bucket:renderWishes, travel:renderTravel, silly:renderSilly, ideas:function(){} };
+function renderAll(){ renderMoments(); renderMemories(); renderChapters(); renderWishes(); renderTravel(); renderCelebrations(); renderDreams(); renderLetters(); renderSilly(); renderFinal(); applyAccess(); if($('room').classList.contains('open')) renderRoom(); }
 function applyAccess(){ document.querySelectorAll('.write-only').forEach(function(e){ e.hidden = !CAN_WRITE; }); document.querySelectorAll('.room-link').forEach(function(e){ e.hidden = !CAN_WRITE; }); $('roomLock').hidden = !GATED; }
 function save(coll, id, data, merge){
   if(!DB || !CAN_WRITE){ toast('Changes are made in the Private room.'); return Promise.resolve(false); }
@@ -44,7 +44,7 @@ function loadData(){
       DB.collection(c).orderBy('order').onSnapshot(function(snap){
         if(!snap.metadata.fromCache) clearTimeout(loadTimer);
         S[c] = snap.docs.map(function(d){ var o = Object.assign({}, d.data()); o.id = d.id; return o; });
-        if(c === 'ideas' && !S.ideas.length) S.ideas = DEF.ideas; if(c === 'coupons' && !snap.docs.length) S.coupons = [];
+        if(c === 'ideas' && !S.ideas.length) S.ideas = DEF.ideas;
         RENDER[c](); if(c === 'letters') releaseLetters();
         if($('room').classList.contains('open') && roomTab === c && !roomEdit) renderRoom();
       }, function(){ clearTimeout(loadTimer); });
