@@ -100,7 +100,7 @@ function bdScratch(box, hint, onReveal){
   function endScratch(e){
     if(e) e.stopPropagation();
     drawing = false; cv.classList.remove('scratching'); check();
-    setTimeout(function(){ bdScratchActive = false; }, 250);
+    bdScratchActive = false;
   }
   cv.addEventListener('pointerup', endScratch);
   cv.addEventListener('pointercancel', endScratch);
@@ -216,5 +216,15 @@ $('bdReplay').addEventListener('click', function(){
   bdAudios.forEach(function(a){ try{ a.pause(); }catch(e){} }); bdAudios = [];
   bdShow('bdFinal', false); bdShow('bdReplay', false); bdSlide = 0; bdStageSlide(0, true);
 });
-swipeHandler($('bdStage'), function(){ if(bdSlide < 3) bdGo(bdSlide+1); }, function(){ if(bdSlide > 0) bdGo(bdSlide-1); });
+var bdSwipeX = null;
+$('bdStage').addEventListener('pointerdown', function(e){
+  if(bdScratchActive || $('bdStage .bd-scratch')) return;
+  bdSwipeX = e.clientX;
+});
+$('bdStage').addEventListener('pointerup', function(e){
+  if(bdSwipeX === null) return;
+  var dx = e.clientX - bdSwipeX; bdSwipeX = null;
+  if(dx < -25 && bdSlide < 3) bdGo(bdSlide+1);
+  else if(dx > 25 && bdSlide > 0) bdGo(bdSlide-1);
+});
 $('bdCelebrate').addEventListener('click', bdReturnToLetters);
