@@ -1,7 +1,7 @@
 'use strict';
 /* ================= Birthday letter: slow writing, gift box, scratch reveals, audio ================= */
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
-var bdPranked = false, bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null;
+var bdPranked = false, bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false;
 function bdShow(id, on){ var e = $(id); if(e) e.hidden = !on; }
 function bdCleanup(){
   bdTyping = false; clearTimeout(bdTimer);
@@ -92,10 +92,18 @@ function bdScratch(box, hint, onReveal){
     for(var k=3;k<data.length;k+=160){ total++; if(data[k] < 40) clear++; }
     if(total && clear/total > .12){ cv.remove(); if(onReveal) onReveal(); }
   }
-  cv.addEventListener('pointerdown', function(e){ drawing = true; cv.classList.add('scratching'); try{ cv.setPointerCapture(e.pointerId); }catch(err){} sw(e); check(); });
-  cv.addEventListener('pointermove', function(e){ sw(e); check(); });
-  cv.addEventListener('pointerup', function(){ drawing = false; cv.classList.remove('scratching'); check(); });
-  cv.addEventListener('pointercancel', function(){ drawing = false; cv.classList.remove('scratching'); check(); });
+  cv.addEventListener('pointerdown', function(e){
+    e.stopPropagation(); bdScratchActive = true; drawing = true; cv.classList.add('scratching');
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){} sw(e); check();
+  });
+  cv.addEventListener('pointermove', function(e){ e.stopPropagation(); sw(e); check(); });
+  function endScratch(e){
+    if(e) e.stopPropagation();
+    drawing = false; cv.classList.remove('scratching'); check();
+    setTimeout(function(){ bdScratchActive = false; }, 250);
+  }
+  cv.addEventListener('pointerup', endScratch);
+  cv.addEventListener('pointercancel', endScratch);
 }
 function bdPrank(btn){
   btn.remove(); bdPranked = true; ls('aayushya_bd_pranked', true);
@@ -142,7 +150,7 @@ function bdStageSlide(i, scratch){
   });
 }
 function bdGo(i){
-  if(i < 0 || i > 3 || $('bdStage .bd-scratch')) return;
+  if(i < 0 || i > 3 || bdScratchActive || $('bdStage .bd-scratch')) return;
   bdStageSlide(i, i > bdSlide);
 }
 function bdFinalGift(btn){
