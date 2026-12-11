@@ -160,11 +160,7 @@ function bdStageSlide(i, scratch){
       bdStopDrum();
       var s = bdSlides()[i];
       if(s.pop){ $('bdPop').textContent = s.pop; bdShow('bdPop', true); }
-      if(s.better){
-        var fin = String(S.cfg.birthdayFinal || '').trim();
-        if(fin) bdPlayFile(fin, function(){ setTimeout(bdFinishCelebration, reduce ? 200 : 700); });
-        else setTimeout(bdFinishCelebration, reduce ? 200 : 2800);
-      }
+      if(s.better) setTimeout(bdFinishCelebration, reduce ? 200 : 2800);
     });
     bdDrum();
   }
@@ -209,8 +205,12 @@ function bdFinishCelebration(){
     box.appendChild(b);
   }
   c.hidden = false; c.setAttribute('aria-hidden','false');
-  bdPlayFile(String(S.cfg.birthdayVoice || '').trim(), function(){ bdPlayFile(String(S.cfg.birthdayTune || '').trim()); });
   var vp = String(S.cfg.birthdayVideo || '').trim(), v = $('bdVideo');
+  if(!vp){
+    bdPlayFile(String(S.cfg.birthdayFinal || '').trim(), function(){
+      bdPlayFile(String(S.cfg.birthdayVoice || '').trim(), function(){ bdPlayFile(String(S.cfg.birthdayTune || '').trim()); });
+    });
+  }
   if(vp){
     v.src = vp; v.hidden = false; $('bdCelebrateTitle').hidden = true;
     v.onended = bdReturnToLetters;
