@@ -11,7 +11,7 @@ var SCHEMAS = {
     ['letterLines','A letter from us','textarea'],
     ['soundtrack','Soundtrack file','text'],
     ['birthdayVoice','Birthday voice file in audio/ (e.g. audio/voice-iloveyou.mp3)','text'],['birthdayTune','Birthday tune file in audio/ (e.g. audio/birthday-tune.mp3)','text'],
-    ['birthdayDrumroll','Drum roll file in audio/ (e.g. audio/drumroll.mp3)','text'],['birthdayPrank','Prank reveal sound in audio/ (e.g. audio/prank.mp3)','text'],['birthdayTrack','Happy birthday track to play while the letter is open (e.g. audio/happy-birthday.mp3)','text'],
+    ['birthdayDrumroll','Drum roll file in audio/ (e.g. audio/drumroll.mp3)','text'],['birthdayPrank','Prank reveal sound in audio/ (e.g. audio/prank.mp3)','text'],['birthdayTrack','Happy birthday track to play while the letter is open (e.g. audio/happy-birthday.mp3)','text'],['birthdayVideo','Celebration video in video/ (e.g. video/birthday.mp4) - plays instead of the closing message','text'],
     ['secret','Secret message, shown when all five hidden hearts are found','textarea']]},
   memories:{label:'Memories', titleKey:'title', fields:[['title','Title','text'],['date','Date, as you want it shown','text'],['caption','Short caption','text'],['body','Your words','textarea'],['location','Location','text'],['photos','Photos','photos'],['video','Video (optional)','video'],['prompt','Hint, shown only to you until you write','text']]},
   moments:{label:'Heart moments', titleKey:'caption', fields:[['photo','Photo','photo'],['caption','Caption','text'],['date','Date','text']]},

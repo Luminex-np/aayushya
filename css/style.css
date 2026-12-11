@@ -612,9 +612,14 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 .bd-balloon{position:absolute;bottom:-90px;width:46px;height:58px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:inset -8px -8px 16px rgba(0,0,0,.12),inset 6px 6px 14px rgba(255,255,255,.45);animation:bdballoon 7s ease-in forwards}
 .bd-balloon::after{content:"";position:absolute;left:50%;bottom:-46px;width:1px;height:46px;background:rgba(120,90,40,.45)}
 @keyframes bdballoon{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-115vh) rotate(18deg)}}
+.bd-video{max-width:min(88vw,780px);max-height:76vh;border-radius:16px;background:#16130f;box-shadow:0 30px 80px -30px rgba(0,0,0,.8);position:relative;z-index:2}
+.bd-video[hidden]{display:none}
+.env-card.birthday-env.bd-return{animation:bdreturn 1.8s var(--ease)}
+@keyframes bdreturn{0%,100%{box-shadow:none}30%,70%{box-shadow:0 0 0 5px rgba(183,154,92,.55),0 24px 50px -24px rgba(183,154,92,.8)}}
 .bd-prank.revealed{animation:bdfun 1.1s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bdfun{0%{transform:scale(.6) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:none;opacity:1}}
 .bd-back{display:block;margin:22px auto 4px}
+#bdPrankStage .bd-prank{margin:0;padding:20px;display:grid;place-items:center;min-height:100%}
 .env-card.birthday-env .envelope{filter:drop-shadow(0 8px 18px rgba(142,43,43,.28))}
 .env-card.birthday-env .envelope .flap{background:linear-gradient(160deg,#fffaf0,#e8cfc8)}
 .env-card.birthday-env .envelope .pocket{background:linear-gradient(160deg,#fdf3ec,#e9d2c6)}
