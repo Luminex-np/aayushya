@@ -25,11 +25,20 @@ function bdType(){
   (function step(){
     if(!bdTyping) return;
     var chars = Array.from(bdParts[bdPart] || '');
-    if(bdChar < chars.length){ p.textContent += chars[bdChar++]; bdTimer = setTimeout(step, 12); return; }
+    if(bdChar < chars.length){
+      var ch = chars[bdChar++]; p.textContent += ch;
+      $('bdPaper').scrollTop = $('bdPaper').scrollHeight;
+      var delay = 18 + Math.random()*16;
+      if(/[.,!?…]/.test(ch)) delay += 130 + Math.random()*110;
+      else if(ch === ' ') delay += 8;
+      else if(ch === '\n') delay += 90;
+      bdTimer = setTimeout(step, delay); return;
+    }
     bdPart++;
     if(bdPart >= bdParts.length){ bdTypeDone(false); return; }
     p = el('p'); $('bdBody').appendChild(p); bdChar = 0;
-    bdTimer = setTimeout(step, 260);
+    $('bdPaper').scrollTop = $('bdPaper').scrollHeight;
+    bdTimer = setTimeout(step, 420 + Math.random()*180);
   })();
 }
 function drumRoll(){
@@ -68,10 +77,20 @@ function bdSlides(){
 }
 function bdStageSlide(){
   var s = bdSlides()[bdSlide], st = $('bdStage'); st.textContent = '';
-  if(s.id){ st.appendChild(frame(s.id, '4/3', s.cap)); }
-  else { var ph = el('p','bd-ph-msg', s.cap + '\n\nAdd your real photo in Private room ♡'); st.appendChild(ph); }
+  if(s.id) st.appendChild(frame(s.id, '4/3', s.cap));
+  else {
+    var ph = el('div','bd-ph'), art = el('div','bd-ph-art');
+    art.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-' + (bdSlide === 1 ? 'moon' : 'heart') + '"/></svg>';
+    ph.appendChild(art); ph.appendChild(el('p','bd-ph-msg', s.cap));
+    ph.appendChild(el('small',null,'Add your real photo in Private room ♡')); st.appendChild(ph);
+  }
+  if(bdSlide === 0){ var hint = el('span','bd-hint','Swipe to see what is next →'); st.appendChild(hint); }
+  if(!reduce && st.animate) st.animate([{opacity:.25,transform:'translateX(18px)'},{opacity:1,transform:'none'}], {duration:450,easing:'ease-out'});
   var dots = $('bdDots'); dots.textContent = '';
-  bdSlides().forEach(function(_, k){ dots.appendChild(el('i', k === bdSlide ? 'on' : '')); });
+  bdSlides().forEach(function(_, k){
+    var d = el('i', k === bdSlide ? 'on' : ''); d.setAttribute('role','button'); d.setAttribute('aria-label','Surprise ' + (k+1));
+    d.addEventListener('click', function(){ bdSlide = k; bdStageSlide(); }); dots.appendChild(d);
+  });
   $('bdPrev').disabled = bdSlide === 0; $('bdNext').disabled = bdSlide === 2;
   if(s.pop){ $('bdPop').textContent = s.pop; bdShow('bdPop', true); } else bdShow('bdPop', false);
   if(bdSlide === 2) bdFinale(); else { bdShow('bdFinal', false); bdShow('bdReplay', false); }
