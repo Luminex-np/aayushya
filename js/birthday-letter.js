@@ -73,18 +73,20 @@ function bdScratch(box, hint, onReveal){
   ctx.fillStyle = '#8e2b2b'; ctx.fillRect(0,0,w,h);
   ctx.fillStyle = 'rgba(255,222,160,.4)';
   for(var gx=14;gx<w;gx+=30) for(var gy=14;gy<h;gy+=30){ ctx.beginPath(); ctx.arc(gx,gy,1.6,0,Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,231,184,.6)'; ctx.font = '64px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('♡', w/2, h/2);
   var drawing = false;
   function pt(e){ var r = cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
-  function sw(e){ if(!drawing) return; var p = pt(e); ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(p.x,p.y,30,0,Math.PI*2); ctx.fill(); }
+  function sw(e){ if(!drawing) return; var p = pt(e); ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(p.x,p.y,58,0,Math.PI*2); ctx.fill(); }
   function check(){
     var data = ctx.getImageData(0,0,w,h).data, clear = 0, total = 0;
     for(var k=3;k<data.length;k+=160){ total++; if(data[k] < 40) clear++; }
-    if(total && clear/total > .42){ cv.remove(); if(onReveal) onReveal(); }
+    if(total && clear/total > .16){ cv.remove(); if(onReveal) onReveal(); }
   }
-  cv.addEventListener('pointerdown', function(e){ drawing = true; try{ cv.setPointerCapture(e.pointerId); }catch(err){} sw(e); });
+  cv.addEventListener('pointerdown', function(e){ drawing = true; cv.classList.add('scratching'); try{ cv.setPointerCapture(e.pointerId); }catch(err){} sw(e); check(); });
   cv.addEventListener('pointermove', function(e){ sw(e); check(); });
-  cv.addEventListener('pointerup', function(){ drawing = false; check(); });
-  cv.addEventListener('pointercancel', function(){ drawing = false; check(); });
+  cv.addEventListener('pointerup', function(){ drawing = false; cv.classList.remove('scratching'); check(); });
+  cv.addEventListener('pointercancel', function(){ drawing = false; cv.classList.remove('scratching'); check(); });
 }
 function bdPrank(btn){
   btn.remove(); bdPranked = true; ls('aayushya_bd_pranked', true);
