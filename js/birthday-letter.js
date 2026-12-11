@@ -1,7 +1,7 @@
 'use strict';
 /* ================= Birthday letter: slow writing, gift box, scratch reveals, audio ================= */
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
-var bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false, bdIgnoreTapUntil = 0;
+var bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false, bdIgnoreTapUntil = 0, bdDrumAudio = null;
 function bdShow(id, on){ var e = $(id); if(e) e.hidden = !on; }
 function bdCleanup(){
   bdTyping = false; clearTimeout(bdTimer);
@@ -12,7 +12,7 @@ function bdCleanup(){
   if(window.__musicRestore) window.__musicRestore();
 }
 function bdPlayFile(path, next){
-  if(!path){ if(next) next(); return; }
+  if(!path){ if(next) next(); return null; }
   if(window.__musicPause) window.__musicPause();
   var a = el('audio'), finished = false;
   a.src = path; a.preload = 'auto'; bdAudios.push(a);
@@ -21,8 +21,15 @@ function bdPlayFile(path, next){
   a.addEventListener('error', done);
   try{ var p = a.play(); if(p && p.catch) p.catch(done); }
   catch(e){ done(); }
+  return a;
 }
-function bdDrum(next){ bdPlayFile(String(S.cfg.birthdayDrumroll || '').trim(), next); }
+function bdStopDrum(){
+  if(bdDrumAudio){ try{ bdDrumAudio.pause(); }catch(e){} bdDrumAudio = null; }
+}
+function bdDrum(next){
+  bdStopDrum();
+  bdDrumAudio = bdPlayFile(String(S.cfg.birthdayDrumroll || '').trim(), next);
+}
 function bdGiftBox(kind){
   var b = el('button','bd-giftbox'); b.type = 'button';
   b.setAttribute('aria-label', kind === 'first' ? 'Open your gift' : 'One last gift for you');
@@ -112,12 +119,12 @@ function bdPrank(btn){
   btn.remove();
   bdShow('bdLetterView', false); bdShow('bdPrankView', true);
   var t = $('bdPrankText'); t.classList.remove('revealed'); bdShow('bdBack', false);
-  bdDrum(function(){
-    bdScratch($('bdPrankStage'), '', function(){
-      t.classList.add('revealed'); bdShow('bdBack', true);
-      bdPlayFile(String(S.cfg.birthdayPrank || '').trim());
-    });
+  bdScratch($('bdPrankStage'), '', function(){
+    bdStopDrum();
+    t.classList.add('revealed'); bdShow('bdBack', true);
+    bdPlayFile(String(S.cfg.birthdayPrank || '').trim());
   });
+  bdDrum();
 }
 function bdBack(){ bdShow('bdPrankView', false); bdShow('bdLetterView', true); bdTypeFrom(3); }
 function bdSlides(){
@@ -144,13 +151,15 @@ function bdRenderSlide(i){
 }
 function bdStageSlide(i, scratch){
   bdSlide = i; bdRenderSlide(i);
-  if(scratch) bdDrum(function(){
+  if(scratch){
     bdScratch($('bdStage'), '', function(){
+      bdStopDrum();
       var s = bdSlides()[i];
       if(s.pop){ $('bdPop').textContent = s.pop; bdShow('bdPop', true); }
       if(s.better) setTimeout(bdFinishCelebration, reduce ? 200 : 2800);
     });
-  });
+    bdDrum();
+  }
 }
 function bdGo(i){
   if(i < 0 || i > 3 || bdScratchActive || $('bdStage .bd-scratch')) return;
