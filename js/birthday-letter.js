@@ -1,5 +1,5 @@
 'use strict';
-/* ================= Birthday letter: slow writing, pauses for gifts, scratch surprises ================= */
+/* ================= Birthday letter: slow writing, gift box, scratch reveals, audio ================= */
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
 var bdPranked = false, bdSlide = 0, bdAudios = [], bdHearts = null;
 function bdShow(id, on){ var e = $(id); if(e) e.hidden = !on; }
@@ -8,11 +8,21 @@ function bdCleanup(){
   bdAudios.forEach(function(a){ try{ a.pause(); }catch(e){} }); bdAudios = [];
   if(bdHearts){ clearInterval(bdHearts); bdHearts = null; }
   $('bdHearts').textContent = '';
+  if(window.__musicRestore) window.__musicRestore();
 }
+function bdPlayFile(path, next){
+  if(!path){ if(next) next(); return; }
+  var a = el('audio'); a.src = path; a.preload = 'auto'; bdAudios.push(a);
+  a.addEventListener('ended', function(){ if(next) next(); });
+  a.addEventListener('error', function(){ if(next) next(); });
+  try{ var p = a.play(); if(p && p.catch) p.catch(function(){ if(next) next(); }); }
+  catch(e){ if(next) next(); }
+}
+function bdDrum(next){ bdPlayFile(String(S.cfg.birthdayDrumroll || '').trim(), next); }
 function bdGiftBox(kind){
   var b = el('button','bd-giftbox'); b.type = 'button';
-  b.appendChild(el('span','bd-gift-ribbon','🎁'));
-  b.appendChild(el('span','bd-gift-text', kind === 'first' ? 'Open your gift' : 'One last gift for you'));
+  b.setAttribute('aria-label', kind === 'first' ? 'Open your gift' : 'One last gift for you');
+  b.innerHTML = '<span class="bd-box-lid"></span><span class="bd-box-base"></span><span class="bd-box-ribbon"></span><span class="bd-box-bow">♡</span>';
   b.addEventListener('click', function(){ if(kind === 'first' && !bdPranked) bdPrank(b); else bdFinalGift(b); });
   return b;
 }
@@ -55,37 +65,34 @@ function bdSkip(){
   bdParts.forEach(function(t, i){ $('bdBody').appendChild(el('p', null, t)); if(i === 2) $('bdBody').appendChild(bdGiftBox('first')); });
   bdAddFinalGift(); bdShow('bdSkip', false);
 }
-function drumRoll(){
-  try{
-    var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
-    var ac = new AC(), dur = 1.6, len = Math.floor(ac.sampleRate*dur), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-    for(var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (.25 + .75*i/len);
-    var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    src.buffer = buf; f.type = 'lowpass'; f.frequency.setValueAtTime(700, ac.currentTime); f.frequency.exponentialRampToValueAtTime(3200, ac.currentTime+dur);
-    g.gain.setValueAtTime(.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(.18, ac.currentTime+.25); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+dur);
-    src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
-    for(var k=0;k<8;k++){
-      var t = ac.currentTime + k*.19, o = ac.createOscillator(), og = ac.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(45, t+.17);
-      og.gain.setValueAtTime(.14, t); og.gain.exponentialRampToValueAtTime(.001, t+.18);
-      o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t+.2);
-    }
-  }catch(e){}
-}
-function bdDrumOverlay(){
-  var roll = el('div','dr-roll','Drum roll please…'); document.body.appendChild(roll); drumRoll();
-  return function(){ roll.remove(); };
+function bdScratch(box, hint, onReveal){
+  var cv = el('canvas','bd-scratch'), w = box.clientWidth || 420, h = box.clientHeight || 260;
+  cv.width = w; cv.height = h; box.style.position = box.style.position || 'relative'; box.appendChild(cv);
+  var ctx = cv.getContext('2d'); if(!ctx){ cv.remove(); if(onReveal) onReveal(); return; }
+  ctx.fillStyle = 'rgba(142,43,43,.92)'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = '#ffe7b8'; ctx.font = 'italic 20px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText(hint, w/2, h/2);
+  var drawing = false;
+  function pt(e){ var r = cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+  function sw(e){ if(!drawing) return; var p = pt(e); ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(p.x,p.y,30,0,Math.PI*2); ctx.fill(); }
+  function check(){
+    var data = ctx.getImageData(0,0,w,h).data, clear = 0, total = 0;
+    for(var k=3;k<data.length;k+=160){ total++; if(data[k] < 40) clear++; }
+    if(total && clear/total > .42){ cv.remove(); if(onReveal) onReveal(); }
+  }
+  cv.addEventListener('pointerdown', function(e){ drawing = true; try{ cv.setPointerCapture(e.pointerId); }catch(err){} sw(e); });
+  cv.addEventListener('pointermove', function(e){ sw(e); check(); });
+  cv.addEventListener('pointerup', function(){ drawing = false; check(); });
+  cv.addEventListener('pointercancel', function(){ drawing = false; check(); });
 }
 function bdPrank(btn){
-  btn.remove(); bdShow('bdLetterView', false);
-  var done = bdDrumOverlay();
-  setTimeout(function(){
-    done(); bdShow('bdPrankView', true); bdPranked = true; ls('aayushya_bd_pranked', true);
-  }, reduce ? 200 : 1650);
+  btn.remove(); bdShow('bdLetterView', false); bdShow('bdPrankView', true);
+  var t = $('bdPrankText'); t.classList.remove('revealed'); bdShow('bdBack', false);
+  bdDrum(function(){
+    bdScratch(t, 'Scratch to reveal the joke 😜', function(){ t.classList.add('revealed'); bdShow('bdBack', true); });
+  });
 }
-function bdBack(){
-  bdShow('bdPrankView', false); bdShow('bdLetterView', true); bdTypeFrom(3);
-}
+function bdBack(){ bdShow('bdPrankView', false); bdShow('bdLetterView', true); bdTypeFrom(3); }
 function bdSlides(){
   var p = (bdLetter.photos || []).filter(Boolean);
   return [
@@ -103,49 +110,20 @@ function bdRenderSlide(i){
     ph.appendChild(art); ph.appendChild(el('p','bd-ph-msg', s.cap));
     ph.appendChild(el('small',null,'Add your real photo in Private room ♡')); st.appendChild(ph);
   }
-  if(i === 0){ var hint = el('span','bd-hint','Swipe to see what is next →'); st.appendChild(hint); }
-  var dots = $('bdDots'); dots.textContent = '';
-  bdSlides().forEach(function(_, k){
-    var d = el('i', k === i ? 'on' : ''); d.setAttribute('role','button'); d.setAttribute('aria-label','Surprise ' + (k+1));
-    d.addEventListener('click', function(){ bdGo(k); }); dots.appendChild(d);
-  });
-  $('bdPrev').disabled = i === 0; $('bdNext').disabled = i === 2;
+  if(!reduce && st.animate) st.animate([{opacity:.25,transform:'translateX(18px)'},{opacity:1,transform:'none'}], {duration:450,easing:'ease-out'});
   if(s.pop){ $('bdPop').textContent = s.pop; bdShow('bdPop', true); } else bdShow('bdPop', false);
   if(i === 2) bdFinale(); else { bdShow('bdFinal', false); bdShow('bdReplay', false); }
 }
-function bdScratch(i){
-  var st = $('bdStage'), cv = el('canvas','bd-scratch'), w = st.clientWidth || 400, h = st.clientHeight || 300;
-  cv.width = w; cv.height = h; st.appendChild(cv);
-  var ctx = cv.getContext('2d'); if(!ctx){ cv.remove(); return; }
-  ctx.fillStyle = '#8e1616'; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle = '#ffe2b0'; ctx.font = 'italic 20px Georgia'; ctx.textAlign = 'center';
-  ctx.fillText(i === 0 ? 'Scratch to reveal our photo ♡' : 'Scratch for the last surprise ♡', w/2, h/2);
-  var drawing = false;
-  function pt(e){ var r = cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
-  function sw(e){ if(!drawing) return; var p = pt(e); ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(p.x,p.y,30,0,Math.PI*2); ctx.fill(); }
-  function check(){
-    var data = ctx.getImageData(0,0,w,h).data, clear = 0, total = 0;
-    for(var k=3;k<data.length;k+=160){ total++; if(data[k] < 40) clear++; }
-    if(total && clear/total > .42){ cv.remove(); if(i === 1) setTimeout(bdFinale, 300); }
-  }
-  cv.addEventListener('pointerdown', function(e){ drawing = true; try{ cv.setPointerCapture(e.pointerId); }catch(err){} sw(e); });
-  cv.addEventListener('pointermove', function(e){ sw(e); check(); });
-  cv.addEventListener('pointerup', function(){ drawing = false; check(); });
-  cv.addEventListener('pointercancel', function(){ drawing = false; check(); });
-}
 function bdStageSlide(i, scratch){
   bdSlide = i; bdRenderSlide(i);
-  if(scratch && !reduce){ var done = bdDrumOverlay(); setTimeout(function(){ done(); bdScratch(i); }, 1400); }
-  else if(scratch) bdScratch(i);
+  if(scratch) bdDrum(function(){ bdScratch($('bdStage'), i === 0 ? 'Scratch to reveal our photo ♡' : 'Scratch for the last surprise ♡', function(){ if(i === 1) setTimeout(bdFinale, 300); }); });
 }
 function bdGo(i){
-  if(i < 0 || i > 2) return;
-  if(i > bdSlide && i <= 2) bdStageSlide(i, i <= 1);
-  else bdStageSlide(i, false);
+  if(i < 0 || i > 2 || $('bdStage .bd-scratch')) return;
+  bdStageSlide(i, i === 1);
 }
 function bdFinalGift(btn){
-  btn.remove(); bdShow('bdLetterView', false); bdShow('bdGiftView', true);
-  bdStageSlide(0, true);
+  btn.remove(); bdShow('bdLetterView', false); bdShow('bdGiftView', true); bdStageSlide(0, true);
 }
 function bdFloatHearts(){
   $('bdHearts').textContent = ''; if(reduce) return;
@@ -155,17 +133,9 @@ function bdFloatHearts(){
     $('bdHearts').appendChild(h); setTimeout(function(){ h.remove(); }, 5000);
   }, 260);
 }
-function bdPlayAudio(path, next){
-  if(!path){ if(next) next(); return; }
-  var a = el('audio'); a.src = path; a.preload = 'auto'; bdAudios.push(a);
-  a.addEventListener('ended', function(){ if(next) next(); });
-  a.addEventListener('error', function(){ if(next) next(); });
-  try{ var p = a.play(); if(p && p.catch) p.catch(function(){ if(next) next(); }); }
-  catch(e){ if(next) next(); }
-}
 function bdFinale(){
   bdShow('bdFinal', true); bdShow('bdReplay', true); bdFloatHearts();
-  bdPlayAudio(String(S.cfg.birthdayVoice || '').trim(), function(){ bdPlayAudio(String(S.cfg.birthdayTune || '').trim()); });
+  bdPlayFile(String(S.cfg.birthdayVoice || '').trim(), function(){ bdPlayFile(String(S.cfg.birthdayTune || '').trim()); });
 }
 function openBirthday(l, env){
   if(isSealed(l, Date.now())){ toast('Sealed until ' + fmtLong.format(l.unlockAt) + '.'); return; }
@@ -174,16 +144,15 @@ function openBirthday(l, env){
   bdShow('bdLetterView', true); bdShow('bdPrankView', false); bdShow('bdGiftView', false); bdShow('bdSkip', true);
   bdShow('bdFinal', false); bdShow('bdReplay', false); $('bdBody').textContent = '';
   if(env && env.animate && !reduce) env.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-25deg)'}], {duration:600, easing:'ease-in-out'});
+  if(window.__musicSpecial) window.__musicSpecial(String(S.cfg.birthdayTrack || '').trim());
   if(!$('birthdayModal').classList.contains('open')) openModal('birthdayModal','bdClose', bdCleanup);
   setTimeout(function(){ $('bdPaper').classList.add('opened'); bdType(); }, reduce ? 0 : 650);
 }
 $('bdClose').addEventListener('click', function(){ closeModal('birthdayModal'); });
 $('bdSkip').addEventListener('click', bdSkip);
 $('bdBack').addEventListener('click', bdBack);
-$('bdPrev').addEventListener('click', function(){ if(bdSlide > 0) bdGo(bdSlide-1); });
-$('bdNext').addEventListener('click', function(){ if(bdSlide < 2) bdGo(bdSlide+1); });
 $('bdReplay').addEventListener('click', function(){
   bdAudios.forEach(function(a){ try{ a.pause(); }catch(e){} }); bdAudios = [];
   bdShow('bdFinal', false); bdShow('bdReplay', false); bdSlide = 0; bdStageSlide(0, true);
 });
-swipeHandler($('bdStage'), function(){ if(!$('bdStage .bd-scratch') && bdSlide < 2) bdGo(bdSlide+1); }, function(){ if(!$('bdStage .bd-scratch') && bdSlide > 0) bdGo(bdSlide-1); });
+swipeHandler($('bdStage'), function(){ if(bdSlide < 2) bdGo(bdSlide+1); }, function(){ if(bdSlide > 0) bdGo(bdSlide-1); });
