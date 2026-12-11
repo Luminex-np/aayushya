@@ -1,7 +1,7 @@
 'use strict';
 /* ================= Birthday letter: slow writing, gift box, scratch reveals, audio ================= */
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
-var bdPranked = false, bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false;
+var bdPranked = false, bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false, bdIgnoreTapUntil = 0;
 function bdShow(id, on){ var e = $(id); if(e) e.hidden = !on; }
 function bdCleanup(){
   bdTyping = false; clearTimeout(bdTimer);
@@ -90,7 +90,7 @@ function bdScratch(box, hint, onReveal){
   function check(){
     var data = ctx.getImageData(0,0,w,h).data, clear = 0, total = 0;
     for(var k=3;k<data.length;k+=160){ total++; if(data[k] < 40) clear++; }
-    if(total && clear/total > .12){ cv.remove(); if(onReveal) onReveal(); }
+    if(total && clear/total > .12){ cv.remove(); bdIgnoreTapUntil = Date.now() + 700; if(onReveal) onReveal(); }
   }
   cv.addEventListener('pointerdown', function(e){
     e.stopPropagation(); bdScratchActive = true; drawing = true; cv.classList.add('scratching');
@@ -226,5 +226,6 @@ $('bdStage').addEventListener('pointerup', function(e){
   var dx = e.clientX - bdSwipeX; bdSwipeX = null;
   if(dx < -25 && bdSlide < 3) bdGo(bdSlide+1);
   else if(dx > 25 && bdSlide > 0) bdGo(bdSlide-1);
+  else if(Math.abs(dx) <= 25 && Date.now() > bdIgnoreTapUntil && bdSlide < 3) bdGo(bdSlide+1);
 });
 $('bdCelebrate').addEventListener('click', bdReturnToLetters);
