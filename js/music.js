@@ -1,7 +1,7 @@
 'use strict';
 /* ================= Site-wide soundtrack: quiet, opt-in, and remembers your choice ================= */
 (function(){
-  var audio = $('siteMusic'), btn = $('musicBtn'), on = false, saved = null;
+  var audio = $('siteMusic'), btn = $('musicBtn'), on = false, saved = null, ducked = false;
   function src(){ return String((S.cfg && S.cfg.soundtrack) || '').trim(); }
   function paint(){
     if(!btn) return;
@@ -27,6 +27,14 @@
     if(src() && ls('aayushya_music') === true){ on = true; play(); }
     paint();
   };
+  window.__musicPause = function(){
+    if(audio && !audio.paused && !ducked){ ducked = true; audio.pause(); }
+  };
+  window.__musicResume = function(){
+    if(!ducked) return;
+    ducked = false;
+    if(audio && on){ try{ var p = audio.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+  };
   window.__musicSpecial = function(path){
     if(!path || saved) return;
     saved = {src:audio.getAttribute('src'), on:on};
@@ -37,7 +45,7 @@
   };
   window.__musicRestore = function(){
     if(!saved) return;
-    var s = saved; saved = null; audio.pause();
+    var s = saved; saved = null; ducked = false; audio.pause();
     if(s.src){
       audio.src = s.src;
       if(s.on){ on = true; try{ var p = audio.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }

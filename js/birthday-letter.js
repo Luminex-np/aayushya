@@ -1,7 +1,7 @@
 'use strict';
 /* ================= Birthday letter: slow writing, gift box, scratch reveals, audio ================= */
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
-var bdPranked = false, bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false, bdIgnoreTapUntil = 0;
+var bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false, bdIgnoreTapUntil = 0;
 function bdShow(id, on){ var e = $(id); if(e) e.hidden = !on; }
 function bdCleanup(){
   bdTyping = false; clearTimeout(bdTimer);
@@ -13,18 +13,21 @@ function bdCleanup(){
 }
 function bdPlayFile(path, next){
   if(!path){ if(next) next(); return; }
-  var a = el('audio'); a.src = path; a.preload = 'auto'; bdAudios.push(a);
-  a.addEventListener('ended', function(){ if(next) next(); });
-  a.addEventListener('error', function(){ if(next) next(); });
-  try{ var p = a.play(); if(p && p.catch) p.catch(function(){ if(next) next(); }); }
-  catch(e){ if(next) next(); }
+  if(window.__musicPause) window.__musicPause();
+  var a = el('audio'), finished = false;
+  a.src = path; a.preload = 'auto'; bdAudios.push(a);
+  function done(){ if(finished) return; finished = true; if(window.__musicResume) window.__musicResume(); if(next) next(); }
+  a.addEventListener('ended', done);
+  a.addEventListener('error', done);
+  try{ var p = a.play(); if(p && p.catch) p.catch(done); }
+  catch(e){ done(); }
 }
 function bdDrum(next){ bdPlayFile(String(S.cfg.birthdayDrumroll || '').trim(), next); }
 function bdGiftBox(kind){
   var b = el('button','bd-giftbox'); b.type = 'button';
   b.setAttribute('aria-label', kind === 'first' ? 'Open your gift' : 'One last gift for you');
   b.innerHTML = '<span class="bd-box-lid"></span><span class="bd-box-base"></span><span class="bd-box-ribbon"></span><span class="bd-box-bow">♡</span>';
-  b.addEventListener('click', function(){ if(kind === 'first' && !bdPranked) bdPrank(b); else bdFinalGift(b); });
+  b.addEventListener('click', function(){ if(kind === 'first') bdPrank(b); else bdFinalGift(b); });
   return b;
 }
 function bdTypeFrom(start){
@@ -106,7 +109,7 @@ function bdScratch(box, hint, onReveal){
   cv.addEventListener('pointercancel', endScratch);
 }
 function bdPrank(btn){
-  btn.remove(); bdPranked = true; ls('aayushya_bd_pranked', true);
+  btn.remove();
   bdShow('bdLetterView', false); bdShow('bdPrankView', true);
   var t = $('bdPrankText'); t.classList.remove('revealed'); bdShow('bdBack', false);
   bdDrum(function(){
@@ -200,7 +203,7 @@ function bdFinishCelebration(){
 }
 function openBirthday(l, env){
   if(isSealed(l, Date.now())){ toast('Sealed until ' + fmtLong.format(l.unlockAt) + '.'); return; }
-  bdCleanup(); bdLetter = l; bdSlide = 0; bdPranked = ls('aayushya_bd_pranked') === true;
+  bdCleanup(); bdLetter = l; bdSlide = 0;
   $('bdPaper').classList.remove('opened');
   bdShow('bdLetterView', true); bdShow('bdPrankView', false); bdShow('bdGiftView', false); bdShow('bdSkip', true);
   bdShow('bdFinal', false); bdShow('bdReplay', false); $('bdBody').textContent = '';
