@@ -221,11 +221,13 @@ $('bdStage').addEventListener('pointerdown', function(e){
   if(bdScratchActive || $('bdStage .bd-scratch')) return;
   bdSwipeX = e.clientX;
 });
-$('bdStage').addEventListener('pointerup', function(e){
+function bdSwipeEnd(e){
   if(bdSwipeX === null) return;
   var dx = e.clientX - bdSwipeX; bdSwipeX = null;
   if(dx < -25 && bdSlide < 3) bdGo(bdSlide+1);
   else if(dx > 25 && bdSlide > 0) bdGo(bdSlide-1);
   else if(Math.abs(dx) <= 25 && Date.now() > bdIgnoreTapUntil && bdSlide < 3) bdGo(bdSlide+1);
-});
+}
+window.addEventListener('pointerup', bdSwipeEnd);
+window.addEventListener('pointercancel', function(){ bdSwipeX = null; });
 $('bdCelebrate').addEventListener('click', bdReturnToLetters);
