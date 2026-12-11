@@ -1,12 +1,13 @@
 'use strict';
 /* ================= Birthday letter: slow writing, gift box, scratch reveals, audio ================= */
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
-var bdPranked = false, bdSlide = 0, bdAudios = [], bdHearts = null;
+var bdPranked = false, bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null;
 function bdShow(id, on){ var e = $(id); if(e) e.hidden = !on; }
 function bdCleanup(){
   bdTyping = false; clearTimeout(bdTimer);
   bdAudios.forEach(function(a){ try{ a.pause(); }catch(e){} }); bdAudios = [];
   if(bdHearts){ clearInterval(bdHearts); bdHearts = null; }
+  if(bdCelebrateTimer){ clearTimeout(bdCelebrateTimer); bdCelebrateTimer = null; }
   $('bdHearts').textContent = '';
   if(window.__musicRestore) window.__musicRestore();
 }
@@ -69,9 +70,9 @@ function bdScratch(box, hint, onReveal){
   var cv = el('canvas','bd-scratch'), w = box.clientWidth || 420, h = box.clientHeight || 260;
   cv.width = w; cv.height = h; box.style.position = box.style.position || 'relative'; box.appendChild(cv);
   var ctx = cv.getContext('2d'); if(!ctx){ cv.remove(); if(onReveal) onReveal(); return; }
-  ctx.fillStyle = 'rgba(142,43,43,.92)'; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle = '#ffe7b8'; ctx.font = 'italic 20px Georgia'; ctx.textAlign = 'center';
-  ctx.fillText(hint, w/2, h/2);
+  ctx.fillStyle = '#8e2b2b'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = 'rgba(255,222,160,.4)';
+  for(var gx=14;gx<w;gx+=30) for(var gy=14;gy<h;gy+=30){ ctx.beginPath(); ctx.arc(gx,gy,1.6,0,Math.PI*2); ctx.fill(); }
   var drawing = false;
   function pt(e){ var r = cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
   function sw(e){ if(!drawing) return; var p = pt(e); ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(p.x,p.y,30,0,Math.PI*2); ctx.fill(); }
@@ -86,10 +87,14 @@ function bdScratch(box, hint, onReveal){
   cv.addEventListener('pointercancel', function(){ drawing = false; check(); });
 }
 function bdPrank(btn){
-  btn.remove(); bdShow('bdLetterView', false); bdShow('bdPrankView', true);
+  btn.remove(); bdPranked = true; ls('aayushya_bd_pranked', true);
+  bdShow('bdLetterView', false); bdShow('bdPrankView', true);
   var t = $('bdPrankText'); t.classList.remove('revealed'); bdShow('bdBack', false);
   bdDrum(function(){
-    bdScratch(t, 'Scratch to reveal the joke 😜', function(){ t.classList.add('revealed'); bdShow('bdBack', true); });
+    bdScratch(t, '', function(){
+      t.classList.add('revealed'); bdShow('bdBack', true);
+      bdPlayFile(String(S.cfg.birthdayPrank || '').trim());
+    });
   });
 }
 function bdBack(){ bdShow('bdPrankView', false); bdShow('bdLetterView', true); bdTypeFrom(3); }
@@ -97,13 +102,15 @@ function bdSlides(){
   var p = (bdLetter.photos || []).filter(Boolean);
   return [
     {id:p[0] || null, cap:'A little something just for you ♡', pop:''},
-    {id:p[1] || null, cap:'The thing I have been planning…', pop:'You thought this much?? 🤣❤️'},
-    {id:p[2] || null, cap:'And the best part is still coming.', pop:'Coming soon to your location... once this man arrives by your side. 🤭❤️'}
+    {id:p[1] || null, cap:'Nah, there is more…', pop:"You thought this boy just gave you that? nah there's more..."},
+    {id:p[2] || null, cap:'The next one…', pop:'Coming soon to your location... once this man arrives by your side. 🤭❤️'},
+    {better:true, cap:'better luck next year 😜', pop:''}
   ];
 }
 function bdRenderSlide(i){
   var s = bdSlides()[i], st = $('bdStage'); st.textContent = '';
-  if(s.id) st.appendChild(frame(s.id, '4/3', s.cap));
+  if(s.better) st.appendChild(el('p','bd-better','better luck next year 😜'));
+  else if(s.id) st.appendChild(frame(s.id, '4/3', s.cap));
   else {
     var ph = el('div','bd-ph'), art = el('div','bd-ph-art');
     art.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-' + (i === 1 ? 'moon' : 'heart') + '"/></svg>';
@@ -111,16 +118,21 @@ function bdRenderSlide(i){
     ph.appendChild(el('small',null,'Add your real photo in Private room ♡')); st.appendChild(ph);
   }
   if(!reduce && st.animate) st.animate([{opacity:.25,transform:'translateX(18px)'},{opacity:1,transform:'none'}], {duration:450,easing:'ease-out'});
-  if(s.pop){ $('bdPop').textContent = s.pop; bdShow('bdPop', true); } else bdShow('bdPop', false);
-  if(i === 2) bdFinale(); else { bdShow('bdFinal', false); bdShow('bdReplay', false); }
+  bdShow('bdPop', false); bdShow('bdFinal', false); bdShow('bdReplay', false);
 }
 function bdStageSlide(i, scratch){
   bdSlide = i; bdRenderSlide(i);
-  if(scratch) bdDrum(function(){ bdScratch($('bdStage'), i === 0 ? 'Scratch to reveal our photo ♡' : 'Scratch for the last surprise ♡', function(){ if(i === 1) setTimeout(bdFinale, 300); }); });
+  if(scratch) bdDrum(function(){
+    bdScratch($('bdStage'), '', function(){
+      var s = bdSlides()[i];
+      if(s.pop){ $('bdPop').textContent = s.pop; bdShow('bdPop', true); }
+      if(s.better) setTimeout(bdFinishCelebration, reduce ? 200 : 2800);
+    });
+  });
 }
 function bdGo(i){
-  if(i < 0 || i > 2 || $('bdStage .bd-scratch')) return;
-  bdStageSlide(i, i === 1);
+  if(i < 0 || i > 3 || $('bdStage .bd-scratch')) return;
+  bdStageSlide(i, i > bdSlide);
 }
 function bdFinalGift(btn){
   btn.remove(); bdShow('bdLetterView', false); bdShow('bdGiftView', true); bdStageSlide(0, true);
@@ -133,13 +145,25 @@ function bdFloatHearts(){
     $('bdHearts').appendChild(h); setTimeout(function(){ h.remove(); }, 5000);
   }, 260);
 }
-function bdFinale(){
-  bdShow('bdFinal', true); bdShow('bdReplay', true); bdFloatHearts();
+function bdFinishCelebration(){
+  closeModal('birthdayModal');
+  var c = $('bdCelebrate'), box = $('bdBalloons'), colors = ['#c4574a','#e0b358','#8e2b2b','#d9a24a','#b03a3a','#e8c77c'];
+  box.textContent = '';
+  for(var k=0;k<14;k++){
+    var b = el('span','bd-balloon');
+    b.style.setProperty('--c', colors[k % colors.length]);
+    b.style.left = (3 + Math.random()*92) + '%';
+    b.style.animationDelay = (Math.random()*3) + 's';
+    b.style.animationDuration = (6 + Math.random()*3) + 's';
+    box.appendChild(b);
+  }
+  c.hidden = false; c.setAttribute('aria-hidden','false');
   bdPlayFile(String(S.cfg.birthdayVoice || '').trim(), function(){ bdPlayFile(String(S.cfg.birthdayTune || '').trim()); });
+  bdCelebrateTimer = setTimeout(function(){ c.hidden = true; box.textContent = ''; c.setAttribute('aria-hidden','true'); }, 12000);
 }
 function openBirthday(l, env){
   if(isSealed(l, Date.now())){ toast('Sealed until ' + fmtLong.format(l.unlockAt) + '.'); return; }
-  bdCleanup(); bdLetter = l; bdSlide = 0;
+  bdCleanup(); bdLetter = l; bdSlide = 0; bdPranked = ls('aayushya_bd_pranked') === true;
   $('bdPaper').classList.remove('opened');
   bdShow('bdLetterView', true); bdShow('bdPrankView', false); bdShow('bdGiftView', false); bdShow('bdSkip', true);
   bdShow('bdFinal', false); bdShow('bdReplay', false); $('bdBody').textContent = '';
@@ -155,4 +179,8 @@ $('bdReplay').addEventListener('click', function(){
   bdAudios.forEach(function(a){ try{ a.pause(); }catch(e){} }); bdAudios = [];
   bdShow('bdFinal', false); bdShow('bdReplay', false); bdSlide = 0; bdStageSlide(0, true);
 });
-swipeHandler($('bdStage'), function(){ if(bdSlide < 2) bdGo(bdSlide+1); }, function(){ if(bdSlide > 0) bdGo(bdSlide-1); });
+swipeHandler($('bdStage'), function(){ if(bdSlide < 3) bdGo(bdSlide+1); }, function(){ if(bdSlide > 0) bdGo(bdSlide-1); });
+$('bdCelebrate').addEventListener('click', function(){
+  this.hidden = true; this.setAttribute('aria-hidden','true'); $('bdBalloons').textContent = '';
+  if(bdCelebrateTimer){ clearTimeout(bdCelebrateTimer); bdCelebrateTimer = null; }
+});
