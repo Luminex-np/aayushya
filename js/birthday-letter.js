@@ -86,10 +86,10 @@ function bdScratch(box, hint, onReveal){
   for(var gx=18;gx<w;gx+=34) for(var gy=18;gy<h;gy+=34){ ctx.beginPath(); ctx.arc(gx,gy,2,0,Math.PI*2); ctx.fill(); }
   ctx.fillStyle = 'rgba(142,43,43,.3)'; ctx.font = '72px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('♡', w/2, h/2);
-  var drawing = false;
+  var drawing = false, lastX = null;
   function pt(e){ var r = cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
   function sw(e){
-    if(!drawing) return; var p = pt(e), s = 55;
+    if(!drawing) return; var p = pt(e), s = 55; lastX = e.clientX;
     ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
     ctx.beginPath();
     ctx.moveTo(p.x, p.y + s*.4);
@@ -100,7 +100,11 @@ function bdScratch(box, hint, onReveal){
   function check(){
     var data = ctx.getImageData(0,0,w,h).data, clear = 0, total = 0;
     for(var k=3;k<data.length;k+=160){ total++; if(data[k] < 40) clear++; }
-    if(total && clear/total > .12){ cv.remove(); bdIgnoreTapUntil = Date.now() + 700; if(onReveal) onReveal(); }
+    if(total && clear/total > .12){
+      cv.remove(); bdIgnoreTapUntil = Date.now() + 700; bdScratchActive = false;
+      if(box.id === 'bdStage' && drawing && lastX !== null) bdSwipeX = lastX;
+      if(onReveal) onReveal();
+    }
   }
   cv.addEventListener('pointerdown', function(e){
     e.stopPropagation(); bdScratchActive = true; drawing = true; cv.classList.add('scratching');
@@ -156,7 +160,11 @@ function bdStageSlide(i, scratch){
       bdStopDrum();
       var s = bdSlides()[i];
       if(s.pop){ $('bdPop').textContent = s.pop; bdShow('bdPop', true); }
-      if(s.better) setTimeout(bdFinishCelebration, reduce ? 200 : 2800);
+      if(s.better){
+        var fin = String(S.cfg.birthdayFinal || '').trim();
+        if(fin) bdPlayFile(fin, function(){ setTimeout(bdFinishCelebration, reduce ? 200 : 700); });
+        else setTimeout(bdFinishCelebration, reduce ? 200 : 2800);
+      }
     });
     bdDrum();
   }
