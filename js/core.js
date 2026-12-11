@@ -4,7 +4,7 @@ document.documentElement.classList.add('js');
 var NPT = 345*60000;
 var DEFAULT_FINAL = "If I could write our story again,\nI wouldn't change how it began.\nI wouldn't skip a single chapter.\nAnd I would never write an ending.\n\nBecause my favourite story is, and always will be, us.";
 var DEFAULT_CFG = { together: Date.UTC(2026,6,26,7,15), aBirth:'2000-11-14', sBirth:'2000-12-19', aCity:'Chitwan', aLat:27.6233, aLon:84.5197, sCity:'Kathmandu', sLat:27.7172, sLon:85.3240, skyLat:27.7172, skyLon:85.3240,
-  dreamsPlaces:'', dreamsDo:'', dreamsDistance:'', dreamsHope:'', dreamsHome:'', dreamsDay:'', dreamsTraditions:'', dreamsPromises:'', secret:'', finalText:DEFAULT_FINAL, letterLines:'', soundtrack:'' };
+  dreamsPlaces:'', dreamsDo:'', dreamsDistance:'', dreamsHope:'', dreamsHome:'', dreamsDay:'', dreamsTraditions:'', dreamsPromises:'', secret:'', finalText:DEFAULT_FINAL, letterLines:'', soundtrack:'', birthdayVoice:'', birthdayTune:'' };
 var DEF = {
   memories:[
     {id:'m1',order:1,title:'The day we met',date:'26 July 2026',prompt:'Where were you, and what do you remember first?'},

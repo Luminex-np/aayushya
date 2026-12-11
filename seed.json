@@ -21,7 +21,9 @@
    "dreamsPromises": "",
    "dreamsHope": "",
    "secret": "",
-   "finalText": "If I could write our story again,\nI wouldn't change how it began.\nI wouldn't skip a single chapter.\nAnd I would never write an ending.\n\nBecause my favourite story is, and always will be, us."
+   "finalText": "If I could write our story again,\nI wouldn't change how it began.\nI wouldn't skip a single chapter.\nAnd I would never write an ending.\n\nBecause my favourite story is, and always will be, us.",
+   "birthdayVoice": "",
+   "birthdayTune": ""
   }
  },
  "memories": {
@@ -179,14 +181,16 @@
  "letters": {
   "l1": {
    "order": 1,
-   "title": "For your birthday",
+   "title": "To My Kuchuri, On Her 26th Birthday ❤️",
    "to": "Sandhya",
    "from": "Aayush",
    "unlockAt": 1797617700000,
    "released": false,
-   "body": "",
+   "body": "Yayyyy finally your day budi! Happy birthday to my punturi. I hope this year brings you closer to everything you've ever wished for. I hope you get all the happiness you deserve and all the little things that make your heart happy. Of course one of those wishes is me and well you already got me. I give you my permission to make me yours hahahah 🤣\n\nJokes apart maya I really wish I could make every day a little easier and happier for you. Sadhai yestai hasirakhnu hai. Tmro khusi ma sangai hasna pam ani dukha ma tmro dhal banna pam. Sad vako bela kaile nasocha koi xaina mero lagi vanera. You have me today tomorrow and the rest of your life.\n\nThaha cha din raat k gift garam bhandai hunt gare. I wanted to give you something different. Something you could keep and come back to whenever you miss me or need a little smile. Kei paina ani k garam garam bhayera yo sano xoto gift banaye. Yo gift ma click gara ta maya ani bhana kasto lagyo? Hahaha 😘\n\nAba sayed yo letter lekhera tmle padhne bela samma website purai develop pani hunna hola hahah. Sorry hai. I just don't want to rush this. I want to fill this place slowly with our memories. Hamro sano sano kura haru pani rakhna man cha. The silly conversations, the random laughs, the little fights, the things only we understand and all the moments that make me love you a little more.\n\nK cha ta budi bhako feeling? Euta old age ma arko life ma hahahah 🤣❤️\n\nAnd maya one thing... I really hope we get to do all those little things we've talked about. Our first home, our ordinary days, travelling together, cooking together, growing old together. I don't know exactly how life will turn out but I know I want to figure it out with you. I want to celebrate more birthdays with you and annoy you on all the ordinary days in between.\n\nI hope someday when you read this again we'll be sitting together laughing at how much effort I put into making this little website. And maybe you'll be right beside me saying kasto pagal ho yo 🤣\n\nHappy birthday budi. Thank you for being you and for being part of my life. I hope I get to love you in all the little ways you deserve for a very very long time.\n\nYour boo ❤️",
    "photo": "",
-   "by": "aayush"
+   "by": "aayush",
+   "birthday": true,
+   "photos": []
   },
   "l2": {
    "order": 2,
