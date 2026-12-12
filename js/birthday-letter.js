@@ -46,8 +46,8 @@ function bdTypeFrom(start){
     if(bdChar < chars.length){
       var ch = chars[bdChar++]; p.textContent += ch;
       $('bdPaper').scrollTop = $('bdPaper').scrollHeight;
-      var d = 40 + Math.random()*30;
-      if(/[.,!?…]/.test(ch)) d += 220 + Math.random()*160;
+      var d = 60 + Math.random()*30;
+      if(/[.,!?…]/.test(ch)) d += /[,]/.test(ch) ? 260 : 600;
       else if(ch === ' ') d += 15;
       else if(ch === '\n') d += 150;
       bdTimer = setTimeout(step, d); return;
