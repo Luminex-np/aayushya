@@ -2,6 +2,9 @@
 /* ================= Birthday letter: slow writing, gift box, scratch reveals, audio ================= */
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
 var bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false, bdIgnoreTapUntil = 0, bdDrumAudio = null;
+function bdVal(name){
+  return String((bdLetter && bdLetter['bd' + name]) || (S.cfg && S.cfg['birthday' + name]) || '').trim();
+}
 function bdShow(id, on){ var e = $(id); if(e) e.hidden = !on; }
 function bdCleanup(){
   bdTyping = false; clearTimeout(bdTimer);
@@ -30,7 +33,7 @@ function bdStopDrum(){
 }
 function bdDrum(next){
   bdStopDrum();
-  bdDrumAudio = bdPlayFile(String(S.cfg.birthdayDrumroll || '').trim(), next);
+  bdDrumAudio = bdPlayFile(bdVal('Drumroll'), next);
 }
 function bdGiftBox(kind){
   var b = el('button','bd-giftbox'); b.type = 'button';
@@ -128,7 +131,7 @@ function bdPrank(btn){
   bdScratch($('bdPrankStage'), '', function(){
     bdStopDrum();
     t.classList.add('revealed'); bdShow('bdBack', true);
-    bdPlayFile(String(S.cfg.birthdayPrank || '').trim());
+    bdPlayFile(bdVal('Prank'));
   });
   bdDrum();
 }
@@ -136,9 +139,9 @@ function bdBack(){ bdShow('bdPrankView', false); bdShow('bdLetterView', true); b
 function bdSlides(){
   var p = (bdLetter.photos || []).filter(Boolean);
   return [
-    {id:p[0] || null, cap:'The skirt you once wished for ♡', pop:'', text:String(S.cfg.birthdaySkirtText || 'You once said you would love to wear a skirt — I remembered. ♡')},
+    {id:p[0] || null, cap:'The skirt you once wished for ♡', pop:'', text:bdVal('SkirtText') || 'You once said you would love to wear a skirt — I remembered. ♡'},
     {id:p[1] || null, cap:'Nah, there is more…', pop:"You thought this boy just gave you that? nah there's more...", text:''},
-    {id:String(S.cfg.birthdayRingPhoto || '').trim() || p[2] || null, cap:'A little promise for you ♡', pop:'', text:String(S.cfg.birthdayRingText || 'Marquise crystal, silver, minimal — a small promise that I am always yours. ♡')},
+    {id:bdVal('RingPhoto') || p[2] || null, cap:'A little promise for you ♡', pop:'', text:bdVal('RingText') || 'Marquise crystal, silver, minimal — a small promise that I am always yours. ♡'},
     {better:true, cap:'better luck next year 😜', pop:''}
   ];
 }
@@ -223,7 +226,7 @@ function bdParty(){
     b.style.animationDuration = (5 + Math.random()*3) + 's';
     box.appendChild(b);
   }
-  var fin = String(S.cfg.birthdayFinal || '').trim(), voice = String(S.cfg.birthdayVoice || '').trim(), tune = String(S.cfg.birthdayTune || '').trim();
+  var fin = bdVal('Final'), voice = bdVal('Voice'), tune = bdVal('Tune');
   if(fin || voice || tune){
     bdPlayFile(fin, function(){ bdPlayFile(voice, function(){ bdPlayFile(tune); }); });
   } else if(window.__musicResume) window.__musicResume();
@@ -234,7 +237,7 @@ function bdFinishCelebration(){
   var c = $('bdCelebrate'), v = $('bdVideo');
   $('bdBalloons').textContent = ''; c.hidden = false; c.setAttribute('aria-hidden','false');
   bdRomance();
-  var vp = String(S.cfg.birthdayVideo || '').trim();
+  var vp = bdVal('Video');
   if(!vp){ bdParty(); return; }
   c.classList.add('film'); $('bdCelebrateTitle').hidden = true;
   v.src = vp; v.hidden = false; v.controls = false;
@@ -250,7 +253,7 @@ function openBirthday(l, env){
   bdShow('bdLetterView', true); bdShow('bdPrankView', false); bdShow('bdGiftView', false); bdShow('bdSkip', true);
   bdShow('bdFinal', false); bdShow('bdReplay', false); $('bdBody').textContent = '';
   if(env && env.animate && !reduce) env.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-25deg)'}], {duration:600, easing:'ease-in-out'});
-  if(window.__musicSpecial) window.__musicSpecial(String(S.cfg.birthdayTrack || '').trim());
+  if(window.__musicSpecial) window.__musicSpecial(bdVal('Track'));
   if(!$('birthdayModal').classList.contains('open')) openModal('birthdayModal','bdClose', bdCleanup);
   setTimeout(function(){ $('bdPaper').classList.add('opened'); bdType(); }, reduce ? 0 : 650);
 }

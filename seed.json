@@ -21,9 +21,7 @@
    "dreamsPromises": "",
    "dreamsHope": "",
    "secret": "",
-   "finalText": "If I could write our story again,\nI wouldn't change how it began.\nI wouldn't skip a single chapter.\nAnd I would never write an ending.\n\nBecause my favourite story is, and always will be, us.",
-   "birthdayVoice": "",
-   "birthdayTune": ""
+   "finalText": "If I could write our story again,\nI wouldn't change how it began.\nI wouldn't skip a single chapter.\nAnd I would never write an ending.\n\nBecause my favourite story is, and always will be, us."
   }
  },
  "memories": {
@@ -191,7 +189,17 @@
    "by": "aayush",
    "birthday": true,
    "photos": [],
-   "celebrationPhotos": []
+   "celebrationPhotos": [],
+   "bdTrack": "audio/happy-birthday.mp3",
+   "bdDrumroll": "audio/suspense.mp3",
+   "bdPrank": "audio/cry.mp3",
+   "bdFinal": "audio/happy.mp3",
+   "bdVoice": "",
+   "bdTune": "",
+   "bdVideo": "",
+   "bdSkirtText": "",
+   "bdRingPhoto": "",
+   "bdRingText": ""
   },
   "l2": {
    "order": 2,
