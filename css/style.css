@@ -569,7 +569,7 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 .bd-inner{position:relative;margin:0 14px;padding:clamp(24px,5vw,42px) clamp(18px,4vw,34px);background:linear-gradient(150deg,rgba(255,253,248,.62),rgba(250,243,230,.42));backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.75);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(183,154,92,.16),0 24px 60px -36px rgba(80,58,28,.5)}
 .bd-inner::before,.bd-inner::after{content:"❦";position:absolute;top:10px;color:rgba(183,154,92,.55);font-size:1.3rem;line-height:1}
 .bd-inner::before{left:16px}.bd-inner::after{right:16px}
-.bd-inner .x{top:20px;right:24px;z-index:6}
+.bd-inner .x{top:48px;right:26px;z-index:6}
 .bd-orn{font-size:1.4rem;color:var(--gold);margin-bottom:4px}
 .bd-kicker{font-family:var(--display);font-style:italic;letter-spacing:.22em;text-transform:uppercase;font-size:.68rem;color:var(--gold-ink);margin:0 0 8px}
 .bd-title{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(1.7rem,5vw,2.7rem);line-height:1.12;margin:0 auto 14px;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.8)}
@@ -641,13 +641,15 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 .bd-scroll-rod::before{left:-6px}.bd-scroll-rod::after{right:-6px}
 .bd-title{color:#6b1f1f;text-shadow:0 1px 0 rgba(255,255,255,.7);border-bottom:1px solid rgba(183,154,92,.45);font-size:clamp(1.5rem,4.5vw,2.2rem)}
 .bd-lovesign{display:block;text-align:right;font-family:var(--display);font-style:italic;color:#8e2b2b;font-size:.95rem;margin-top:8px}
-.bd-giftbox{position:relative;display:block;width:78px;height:62px;margin:24px auto;padding:0;border:0;background:none;cursor:pointer;animation:bdboxfloat 2.4s ease-in-out infinite}
+.bd-giftbox{position:relative;display:block;width:78px;height:62px;margin:34px auto;padding:0;border:0;background:none;cursor:pointer;animation:bdboxfloat 2.8s ease-in-out infinite;transition:filter .5s}
+.bd-giftbox:hover{filter:drop-shadow(0 0 14px rgba(201,164,92,.45))}
 .bd-box-base{position:absolute;left:6px;right:6px;bottom:0;height:40px;border-radius:6px;background:linear-gradient(160deg,#f7da8c,#b7802f);border:1px solid #8a5a1f;box-shadow:0 10px 18px -8px rgba(90,50,10,.7)}
-.bd-box-lid{position:absolute;left:0;right:0;top:7px;height:18px;border-radius:5px;background:linear-gradient(160deg,#ffe5a8,#c69036);border:1px solid #8a5a1f;transform-origin:bottom center;transition:transform .5s var(--ease)}
+.bd-box-lid{position:absolute;left:0;right:0;top:7px;height:18px;border-radius:5px;background:linear-gradient(160deg,#ffe5a8,#c69036);border:1px solid #8a5a1f;transform-origin:bottom center;transition:transform .6s var(--ease),filter .5s}
 .bd-box-ribbon{position:absolute;left:50%;top:5px;bottom:0;width:11px;transform:translateX(-50%);background:linear-gradient(90deg,#7a2020,#c4574a,#7a2020)}
-.bd-box-bow{position:absolute;left:50%;top:-10px;transform:translateX(-50%);color:#8e2b2b;font-size:1.4rem;line-height:1}
-.bd-giftbox:hover .bd-box-lid{transform:rotateX(-70deg) translateY(-4px)}
-@keyframes bdboxfloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+.bd-box-bow{position:absolute;left:50%;top:-10px;transform:translateX(-50%);color:#8e2b2b;font-size:1.4rem;line-height:1;animation:bdbow 2.8s ease-in-out infinite}
+.bd-giftbox:hover .bd-box-lid{transform:translateY(-10px) rotateX(-55deg);filter:drop-shadow(0 6px 10px rgba(80,58,28,.35))}
+@keyframes bdboxfloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.03)}}
+@keyframes bdbow{0%,100%{transform:translateX(-50%) rotate(-4deg)}50%{transform:translateX(-50%) rotate(4deg)}}
 .bd-scratch{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;z-index:2}
 .bd-scratch.scratching{cursor:grabbing}
 .heart-row{display:flex;justify-content:center;gap:clamp(10px,3vw,22px);margin:8px 0 18px}

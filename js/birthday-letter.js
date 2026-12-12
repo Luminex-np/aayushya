@@ -13,6 +13,8 @@ function bdCleanup(){
 }
 function bdPlayFile(path, next){
   if(!path){ if(next) next(); return null; }
+  bdAudios.forEach(function(old){ if(old === bdDrumAudio) bdDrumAudio = null; try{ old.pause(); }catch(e){} });
+  bdAudios = [];
   if(window.__musicPause) window.__musicPause();
   var a = el('audio'), finished = false;
   a.src = path; a.preload = 'auto'; bdAudios.push(a);
