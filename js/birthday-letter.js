@@ -184,9 +184,12 @@ function bdFloatHearts(){
 }
 function bdReturnToLetters(){
   var c = $('bdCelebrate'), v = $('bdVideo');
-  c.hidden = true; c.setAttribute('aria-hidden','true');
-  try{ v.pause(); }catch(e){} v.hidden = true; v.removeAttribute('src'); $('bdBalloons').textContent = '';
+  c.hidden = true; c.setAttribute('aria-hidden','true'); c.classList.remove('film');
+  $('bdCelebrateTitle').hidden = false;
+  try{ v.pause(); }catch(e){} v.hidden = true; v.removeAttribute('src'); v.onended = v.onerror = null;
+  $('bdBalloons').textContent = ''; $('bdPetals').textContent = ''; $('bdPhotos').textContent = '';
   if(bdCelebrateTimer){ clearTimeout(bdCelebrateTimer); bdCelebrateTimer = null; }
+  if(window.__musicResume) window.__musicResume();
   var card = document.querySelector('#envGrid .birthday-env') || document.getElementById('letters');
   if(card){
     if(card.scrollIntoView) card.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'center'});
@@ -194,31 +197,50 @@ function bdReturnToLetters(){
     setTimeout(function(){ card.classList.remove('bd-return'); }, 1900);
   }
 }
-function bdFinishCelebration(){
-  closeModal('birthdayModal');
+function bdRomance(){
+  var box = $('bdPhotos'), petals = $('bdPetals'); box.textContent = ''; petals.textContent = '';
+  (S.memories || []).filter(function(m){ return m.photos && m.photos.length; }).slice(0,3).forEach(function(m){
+    box.appendChild(frame(m.photos[0], '1/1', m.title));
+  });
+  for(var k=0;k<16;k++){
+    var s = el('span','bd-petal', k % 3 ? '♥' : '❀');
+    s.style.left = (3 + Math.random()*94) + '%';
+    s.style.animationDelay = (Math.random()*7) + 's';
+    s.style.animationDuration = (7 + Math.random()*4) + 's';
+    petals.appendChild(s);
+  }
+}
+function bdParty(){
   var c = $('bdCelebrate'), box = $('bdBalloons'), colors = ['#c4574a','#e0b358','#8e2b2b','#d9a24a','#b03a3a','#e8c77c'];
+  c.classList.remove('film'); $('bdCelebrateTitle').hidden = false;
   box.textContent = '';
-  for(var k=0;k<14;k++){
+  for(var k=0;k<22;k++){
     var b = el('span','bd-balloon');
     b.style.setProperty('--c', colors[k % colors.length]);
     b.style.left = (3 + Math.random()*92) + '%';
-    b.style.animationDelay = (Math.random()*3) + 's';
-    b.style.animationDuration = (6 + Math.random()*3) + 's';
+    b.style.animationDelay = (Math.random()*2.5) + 's';
+    b.style.animationDuration = (5 + Math.random()*3) + 's';
     box.appendChild(b);
   }
-  c.hidden = false; c.setAttribute('aria-hidden','false');
-  var vp = String(S.cfg.birthdayVideo || '').trim(), v = $('bdVideo');
-  if(!vp){
-    bdPlayFile(String(S.cfg.birthdayFinal || '').trim(), function(){
-      bdPlayFile(String(S.cfg.birthdayVoice || '').trim(), function(){ bdPlayFile(String(S.cfg.birthdayTune || '').trim()); });
-    });
-  }
-  if(vp){
-    v.src = vp; v.hidden = false; $('bdCelebrateTitle').hidden = true;
-    v.onended = bdReturnToLetters;
-    v.onerror = function(){ v.hidden = true; $('bdCelebrateTitle').hidden = false; bdCelebrateTimer = setTimeout(bdReturnToLetters, 6000); };
-    try{ var p = v.play(); if(p && p.catch) p.catch(v.onerror); }catch(e){ v.onerror(); }
-  } else { bdCelebrateTimer = setTimeout(bdReturnToLetters, 12000); }
+  var fin = String(S.cfg.birthdayFinal || '').trim(), voice = String(S.cfg.birthdayVoice || '').trim(), tune = String(S.cfg.birthdayTune || '').trim();
+  if(fin || voice || tune){
+    bdPlayFile(fin, function(){ bdPlayFile(voice, function(){ bdPlayFile(tune); }); });
+  } else if(window.__musicResume) window.__musicResume();
+  bdCelebrateTimer = setTimeout(bdReturnToLetters, 11000);
+}
+function bdFinishCelebration(){
+  closeModal('birthdayModal');
+  var c = $('bdCelebrate'), v = $('bdVideo');
+  $('bdBalloons').textContent = ''; c.hidden = false; c.setAttribute('aria-hidden','false');
+  bdRomance();
+  var vp = String(S.cfg.birthdayVideo || '').trim();
+  if(!vp){ bdParty(); return; }
+  c.classList.add('film'); $('bdCelebrateTitle').hidden = true;
+  v.src = vp; v.hidden = false; v.controls = false;
+  if(window.__musicPause) window.__musicPause();
+  function done(){ c.classList.remove('film'); v.hidden = true; v.removeAttribute('src'); bdParty(); }
+  v.onended = done; v.onerror = done;
+  try{ var p = v.play(); if(p && p.catch) p.catch(function(){ v.controls = true; }); }catch(e){ v.controls = true; }
 }
 function openBirthday(l, env){
   if(isSealed(l, Date.now())){ toast('Sealed until ' + fmtLong.format(l.unlockAt) + '.'); return; }
