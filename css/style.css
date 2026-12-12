@@ -703,3 +703,4 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 @keyframes bdcfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes bdcpop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
 .bd-video{border:3px solid #c9a45c;border-radius:14px;box-shadow:0 0 0 6px rgba(255,245,220,.18),0 30px 80px -30px rgba(0,0,0,.8);z-index:3}
+.bd-slide-cap{font-family:var(--display);font-style:italic;font-size:clamp(1rem,2.8vw,1.2rem);line-height:1.5;color:#8e2b2b;text-align:center;max-width:38ch;margin:12px auto 0;animation:bdfade 1s var(--ease)}

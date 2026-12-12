@@ -136,9 +136,9 @@ function bdBack(){ bdShow('bdPrankView', false); bdShow('bdLetterView', true); b
 function bdSlides(){
   var p = (bdLetter.photos || []).filter(Boolean);
   return [
-    {id:p[0] || null, cap:'A little something just for you ♡', pop:''},
-    {id:p[1] || null, cap:'Nah, there is more…', pop:"You thought this boy just gave you that? nah there's more..."},
-    {id:p[2] || null, cap:'The next one…', pop:'Coming soon to your location... once this man arrives by your side. 🤭❤️'},
+    {id:p[0] || null, cap:'The skirt you once wished for ♡', pop:'', text:String(S.cfg.birthdaySkirtText || 'You once said you would love to wear a skirt — I remembered. ♡')},
+    {id:p[1] || null, cap:'Nah, there is more…', pop:"You thought this boy just gave you that? nah there's more...", text:''},
+    {id:String(S.cfg.birthdayRingPhoto || '').trim() || p[2] || null, cap:'A little promise for you ♡', pop:'', text:String(S.cfg.birthdayRingText || 'Marquise crystal, silver, minimal — a small promise that I am always yours. ♡')},
     {better:true, cap:'better luck next year 😜', pop:''}
   ];
 }
@@ -152,6 +152,7 @@ function bdRenderSlide(i){
     ph.appendChild(art); ph.appendChild(el('p','bd-ph-msg', s.cap));
     ph.appendChild(el('small',null,'Add your real photo in Private room ♡')); st.appendChild(ph);
   }
+  if(s.text && !s.better) st.appendChild(el('p','bd-slide-cap', s.text));
   if(!reduce && st.animate) st.animate([{opacity:.25,transform:'translateX(18px)'},{opacity:1,transform:'none'}], {duration:450,easing:'ease-out'});
   bdShow('bdPop', false); bdShow('bdFinal', false); bdShow('bdReplay', false);
 }
