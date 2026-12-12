@@ -190,7 +190,8 @@
    "photo": "",
    "by": "aayush",
    "birthday": true,
-   "photos": []
+   "photos": [],
+   "celebrationPhotos": []
   },
   "l2": {
    "order": 2,

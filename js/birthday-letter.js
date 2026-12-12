@@ -199,9 +199,9 @@ function bdReturnToLetters(){
 }
 function bdRomance(){
   var box = $('bdPhotos'), petals = $('bdPetals'); box.textContent = ''; petals.textContent = '';
-  (S.memories || []).filter(function(m){ return m.photos && m.photos.length; }).slice(0,3).forEach(function(m){
-    box.appendChild(frame(m.photos[0], '1/1', m.title));
-  });
+  var chosen = (bdLetter && bdLetter.celebrationPhotos || []).filter(Boolean);
+  if(!chosen.length && bdLetter && bdLetter.photos) chosen = bdLetter.photos.filter(Boolean);
+  chosen.slice(0,3).forEach(function(id){ box.appendChild(frame(id, '1/1', bdLetter.title || '')); });
   for(var k=0;k<16;k++){
     var s = el('span','bd-petal', k % 3 ? '♥' : '❀');
     s.style.left = (3 + Math.random()*94) + '%';
