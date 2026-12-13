@@ -693,6 +693,7 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 .bd-c-monogram{font-family:var(--display);font-size:clamp(2.4rem,8vw,4rem);letter-spacing:-.05em;color:#c9a45c;animation:bdcfloat 3s ease-in-out infinite}
 .bd-c-monogram span{font-size:.8em;color:#a8792d}
 .bd-c-sub{font-family:var(--display);font-style:italic;color:#8e2b2b;font-size:clamp(1rem,3vw,1.3rem);margin:.4em 0 1.2em}
+.bd-c-quote{font-family:var(--display);font-style:italic;font-size:clamp(1rem,2.8vw,1.25rem);line-height:1.7;color:#3a2a1c;white-space:pre-line;max-width:44ch;margin:0 auto 22px;padding:14px 0;border-top:1px solid rgba(183,154,92,.4);border-bottom:1px solid rgba(183,154,92,.4);animation:bdfade 1.4s var(--ease) .3s both}
 .bd-c-num{display:inline-grid;place-items:center;width:94px;height:94px;border-radius:50%;border:1px solid #c9a45c;color:#a8792d;font-family:var(--display);font-size:2.6rem;box-shadow:0 0 0 6px rgba(255,255,255,.5),0 0 34px rgba(201,164,92,.35);animation:bdcpop 1.4s cubic-bezier(.3,1.5,.5,1) both}
 .bd-c-photos{display:flex;justify-content:center;gap:12px;margin-top:22px}
 .bd-c-photos .frame{width:min(26vw,150px);--ar:1/1;border-radius:10px;opacity:0;transform:translateY(14px);animation:bdfade 1s var(--ease) forwards}

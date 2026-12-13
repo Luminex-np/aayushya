@@ -236,6 +236,7 @@ function bdFinishCelebration(){
   closeModal('birthdayModal');
   var c = $('bdCelebrate'), v = $('bdVideo');
   $('bdBalloons').textContent = ''; c.hidden = false; c.setAttribute('aria-hidden','false');
+  $('bdQuote').textContent = bdVal('Quote') || 'Wherever you go, I will go;\nwhere you live, I will live.\nYour circle will be my circle,\nand your God will be my God.\nWherever you die, I will die,\nand there I shall be buried.\nMay God punish me\nif anything but death separates us.';
   bdRomance();
   var vp = bdVal('Video');
   if(!vp){ bdParty(); return; }
