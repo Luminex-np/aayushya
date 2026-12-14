@@ -60,7 +60,7 @@
     ls('aayushya_music', on); paint();
   });
   document.addEventListener('visibilitychange', function(){
-    if(!audio || !on) return;
+    if(!audio || !on || ducked) return; /* stay quiet while a birthday clip has the floor */
     if(document.hidden) audio.pause(); else { var p = audio.play(); if(p && p.catch) p.catch(function(){}); }
   });
   window.__musicUpdate();

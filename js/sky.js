@@ -39,7 +39,7 @@ function place(elm, x, y, size){ elm.style.setProperty('--s', size + 'px'); elm.
 function renderMoonInto(wrap, size, view, sp){ var c = wrap.querySelector('.mimg'), d = Math.min(1024, Math.round(size*DPR)); if(c.width !== d){ c.width = c.height = d; } var g = c.getContext('2d'); g.clearRect(0,0,d,d); paintMoon(g, d/2, d/2, d/2, view, sp || 0); }
 function renderMoons(){ renderMoonInto(mA, L.s0, MV.A); renderMoonInto(mB, L.s0, MV.B); renderMoonInto(mT, L.sT, MV.T, spin); renderMoonInto(mL, L.sT, MV.T); }
 function layout(){
-  DPR = Math.min(window.devicePixelRatio||1,2); W = sky.clientWidth; H = sky.clientHeight; VW = window.innerWidth; VH = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio||1,1.5); W = sky.clientWidth; H = sky.clientHeight; VW = window.innerWidth; VH = window.innerHeight;
   cv.width = Math.round(VW*DPR); cv.height = Math.round(VH*DPR);
   var mobile = W < 720 || H > W*1.15; L.mobile = mobile;
   L.s0 = mobile ? Math.min(W*.32, 130) : Math.min(H*.22, W*.15);
@@ -116,10 +116,15 @@ function drawSky(now){
   // the moon of our night sways slowly and can be turned by hand
   if(state === 'done' && sy < H){
     if(dragX === null){ spinV *= Math.pow(.05, dt); spinTarget = reduce ? 0 : Math.sin(now/7000)*.12; spin = smooth(spin + spinV*dt, spinTarget, dt, 1.2); }
-    renderMoonInto(mT, L.sT, MV.T, spin);
+    /* the moon is drawn with WebGL: only redraw it when it has actually turned */
+    if(moonSpinDrawn === null || Math.abs(spin - moonSpinDrawn) > .0015){ moonSpinDrawn = spin; renderMoonInto(mT, L.sT, MV.T, spin); }
   }
 }
-function skyFrame(now){ if(nightOp > .005 || state === 'merge') drawSky(now); if(running) requestAnimationFrame(skyFrame); }
+var skyLastDraw = 0, moonSpinDrawn = null;
+function skyFrame(now){
+  /* the intro merge and dragging the moon stay at full speed; the idle sky drifts slowly, so 30 fps is enough */
+  var smooth60 = state === 'merge' || dragX !== null;
+  if((nightOp > .005 || state === 'merge') && !(window.__bgPaused && window.__bgPaused()) && (smooth60 || now - skyLastDraw >= 30)){ skyLastDraw = now; drawSky(now); } if(running) requestAnimationFrame(skyFrame); }
 function ensureRunning(){
   var want = (nightOp > .005 || state === 'merge') && (!reduce || state === 'merge') && !document.hidden;
   if(want && !running){ running = true; last = 0; requestAnimationFrame(skyFrame); }

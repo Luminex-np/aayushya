@@ -73,6 +73,7 @@ window.__staticClaude = (function(){
       .then(function(){
         window.__mediaUrl = function(id){ return URLS[id] || PLACEHOLDER; };
         window.__mediaLoad = loadMediaElement;
+        window.__mediaPrefetch = loadMedia; /* fetch + decrypt ahead of time, e.g. the birthday video */
         notify();
       })
       .catch(function(e){ readyP = null; DBDATA = null; URLS = {}; throw e; });
@@ -112,7 +113,7 @@ window.__staticClaude = (function(){
     Object.keys(URLS).forEach(function(id){ try{ URL.revokeObjectURL(URLS[id]); }catch(e){} });
     URLS = {}; DBDATA = null; KEY = null; readyP = null; LOADING = {};
     if(observer){ observer.disconnect(); observer = null; }
-    delete window.__mediaUrl; delete window.__mediaLoad;
+    delete window.__mediaUrl; delete window.__mediaLoad; delete window.__mediaPrefetch;
     return Promise.resolve();
   }
   function listen(f, err){

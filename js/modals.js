@@ -1,4 +1,6 @@
 'use strict';
+/* the animated sky and dust are hidden behind any open overlay: skip drawing them then */
+window.__bgPaused = function(){ var c = document.getElementById('bdCelebrate'), a = document.getElementById('bdAsk'); return !!document.querySelector('.modal.open') || (c && !c.hidden) || (a && !a.hidden); };
 /* ================= Modals ================= */
 var lastFocus = null, modalCb = {};
 function openModal(id, closeId, onClose){ lastFocus = document.activeElement; $(id).classList.add('open'); modalCb[id] = onClose; setTimeout(function(){ $(closeId).focus(); }, 50); }

@@ -2,18 +2,25 @@
 /* ================= Birthday letter: slow writing, gift box, scratch reveals, audio ================= */
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
 var bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false, bdIgnoreTapUntil = 0, bdDrumAudio = null;
-var bdAsked = false, bdYesCount = 0, bdNoClicks = 0;
+var bdAsked = false, bdYesCount = 0, bdNoClicks = 0, bdLocked = false, bdAskTimers = [], bdLineTimer = null, bdStageW = 0, bdBtnW = 0;
 var bdYesLines = [
-  'I knew you would say yes, my kuchuri ♡',
-  'Two yeses… and you promise never to cheat me? 😜',
-  'Will you struggle with me too, my love? ♡',
-  'Be mine till death do us apart ♡',
-  'And in every lifetime, again ♡',
-  'Choose me first, no matter what ♡',
-  'Sure you want to be with me? Think more 😘',
-  'Only two more yeses, my love ♡',
-  'Almost there… you are mine now 😘',
-  'There it is — stuck with me forever ♡'
+  'Will you love me in my grumpy days too? 😌',
+  'When life gets hard, will you hold my hand?',
+  'Will you choose me first, no matter what?',
+  'Will you still choose us after our worst fight?',
+  'Halfway, kuchuri. Sadhai mero haat samatchau? ♡',
+  'If life takes me far away, will you wait and still be my home?',
+  'Promise to tell me when something hurts, not hide it?',
+  'Will you grow old and silly with me?',
+  'Last one. Yo janma ra arko pani, will you be mine?',
+  "Then it's settled. Us, only us ♡"
+];
+var bdNoLines = [
+  'Ouchhhh… please? I am just asking 🥺',
+  'You know this is not the answer, my love ♡',
+  'Try the other button, my love ♡',
+  'Are you seriously thinking no? 🥺',
+  'There is never a no for you, my love ♡'
 ];
 function bdVal(name){
   return String((bdLetter && bdLetter['bd' + name]) || (S.cfg && S.cfg['birthday' + name]) || '').trim();
@@ -21,20 +28,24 @@ function bdVal(name){
 function bdShow(id, on){ var e = $(id); if(e) e.hidden = !on; }
 function bdCleanup(){
   bdTyping = false; clearTimeout(bdTimer);
-  bdAudios.forEach(function(a){ try{ a.pause(); }catch(e){} }); bdAudios = [];
+  bdAudios.forEach(function(a){ a._stopped = true; try{ a.pause(); }catch(e){} }); bdAudios = [];
   if(bdHearts){ clearInterval(bdHearts); bdHearts = null; }
   if(bdCelebrateTimer){ clearTimeout(bdCelebrateTimer); bdCelebrateTimer = null; }
   $('bdHearts').textContent = '';
+  bdGiftReset();
+  if($('bdAsk')) bdAskReset();
   if(window.__musicRestore) window.__musicRestore();
 }
 function bdPlayFile(path, next){
   if(!path){ if(next) next(); return null; }
-  bdAudios.forEach(function(old){ if(old === bdDrumAudio) bdDrumAudio = null; try{ old.pause(); }catch(e){} });
+  /* mark replaced clips as stopped: a paused clip whose play() was still pending rejects,
+     and its done() would otherwise resume the background music over the new clip */
+  bdAudios.forEach(function(old){ if(old === bdDrumAudio) bdDrumAudio = null; old._stopped = true; try{ old.pause(); }catch(e){} });
   bdAudios = [];
   if(window.__musicPause) window.__musicPause();
   var a = el('audio'), finished = false;
   a.src = path; a.preload = 'auto'; bdAudios.push(a);
-  function done(){ if(finished) return; finished = true; if(window.__musicResume) window.__musicResume(); if(next) next(); }
+  function done(){ if(finished || a._stopped) return; finished = true; if(window.__musicResume) window.__musicResume(); if(next) next(); }
   a.addEventListener('ended', done);
   a.addEventListener('error', done);
   try{ var p = a.play(); if(p && p.catch) p.catch(done); }
@@ -42,7 +53,7 @@ function bdPlayFile(path, next){
   return a;
 }
 function bdStopDrum(){
-  if(bdDrumAudio){ try{ bdDrumAudio.pause(); }catch(e){} bdDrumAudio = null; }
+  if(bdDrumAudio){ bdDrumAudio._stopped = true; try{ bdDrumAudio.pause(); }catch(e){} bdDrumAudio = null; }
 }
 function bdDrum(next){
   bdStopDrum();
@@ -51,7 +62,7 @@ function bdDrum(next){
 function bdGiftBox(kind){
   var b = el('button','bd-giftbox'); b.type = 'button';
   b.setAttribute('aria-label', kind === 'first' ? 'Open your gift' : 'One last gift for you');
-  b.innerHTML = '<span class="bd-box-lid"></span><span class="bd-box-base"></span><span class="bd-box-ribbon"></span><span class="bd-box-bow">♡</span>';
+  b.innerHTML = '<span class="bd-box-lid"></span><span class="bd-box-base"></span><span class="bd-box-ribbon"></span><span class="bd-box-bow">♡</span><span class="bd-box-knot"></span><span class="bd-box-tag">for you</span>';
   b.addEventListener('click', function(){ if(kind === 'first') bdPrank(b); else bdFinalGift(b); });
   return b;
 }
@@ -79,7 +90,7 @@ function bdTypeFrom(start){
   })();
 }
 function bdAddFinalGift(){
-  $('bdBody').appendChild(el('p','bd-cont','Lah aba chai gift heram hai kuchuri 😘'));
+  $('bdBody').appendChild(el('p','bd-cont','Jiskako matra maya 🤣 Aba chai timro real gift.'));
   $('bdBody').appendChild(bdGiftBox('final'));
   $('bdPaper').scrollTop = $('bdPaper').scrollHeight;
 }
@@ -98,69 +109,279 @@ function bdScratch(box, hint, onReveal){
   var cv = el('canvas','bd-scratch'), w = box.clientWidth || 420, h = box.clientHeight || 260;
   cv.width = w; cv.height = h; box.style.position = box.style.position || 'relative'; box.appendChild(cv);
   var ctx = cv.getContext('2d'); if(!ctx){ cv.remove(); if(onReveal) onReveal(); return; }
-  var grad = ctx.createLinearGradient(0,0,w,h); grad.addColorStop(0,'#f0d99f'); grad.addColorStop(.5,'#e2c075'); grad.addColorStop(1,'#f3e1b4');
+  /* red silk cover with a gold lattice, a gold frame and a medallion, like a hongbao */
+  var grad = ctx.createLinearGradient(0,0,w,h); grad.addColorStop(0,'#b8262c'); grad.addColorStop(.55,'#8f1a20'); grad.addColorStop(1,'#a52128');
   ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle = 'rgba(142,43,43,.18)';
-  for(var gx=18;gx<w;gx+=34) for(var gy=18;gy<h;gy+=34){ ctx.beginPath(); ctx.arc(gx,gy,2,0,Math.PI*2); ctx.fill(); }
-  ctx.fillStyle = 'rgba(142,43,43,.3)'; ctx.font = '72px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('♡', w/2, h/2);
-  var drawing = false, lastX = null;
-  function pt(e){ var r = cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
-  function sw(e){
-    if(!drawing) return; var p = pt(e), s = 55; lastX = e.clientX;
-    ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
+  ctx.strokeStyle = 'rgba(240,205,140,.16)'; ctx.lineWidth = 1;
+  for(var gx=-h; gx<w+h; gx+=22){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx+h,h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(gx+h,0); ctx.lineTo(gx,h); ctx.stroke(); }
+  var sheen = ctx.createLinearGradient(0,0,w,0); sheen.addColorStop(.2,'rgba(255,230,200,0)'); sheen.addColorStop(.5,'rgba(255,230,200,.12)'); sheen.addColorStop(.8,'rgba(255,230,200,0)');
+  ctx.fillStyle = sheen; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = 'rgba(233,199,125,.9)'; ctx.lineWidth = 2; ctx.strokeRect(9,9,w-18,h-18);
+  ctx.strokeStyle = 'rgba(233,199,125,.45)'; ctx.lineWidth = 1; ctx.strokeRect(14,14,w-28,h-28);
+  var mr = Math.min(46, Math.min(w,h)*.17), my = h/2 - mr*.45;
+  var med = ctx.createRadialGradient(w/2 - mr*.3, my - mr*.35, 2, w/2, my, mr);
+  med.addColorStop(0,'#fff4d0'); med.addColorStop(.55,'#e9c77d'); med.addColorStop(1,'#a87a2c');
+  ctx.fillStyle = med; ctx.beginPath(); ctx.arc(w/2, my, mr, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,70,10,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(w/2, my, mr - 5, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = '#9b1d22'; ctx.font = Math.round(mr*1.1) + 'px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('♡', w/2, my + mr*.06);
+  ctx.font = 'italic ' + Math.round(Math.max(16, Math.min(22, w/20))) + 'px "Cormorant Garamond", Georgia, serif'; ctx.fillStyle = '#f3d892';
+  ctx.fillText(hint || 'Scratch here, maya ♡', w/2, my + mr + 30);
+  ctx.font = 'italic 13px "Cormorant Garamond", Georgia, serif'; ctx.fillStyle = 'rgba(243,216,146,.7)';
+  ctx.fillText('scratch to open', w/2, my + mr + 54);
+  /* brush scales with the card; strokes are interpolated so fast swipes leave no gaps */
+  var drawing = false, last = null, done = false, pending = false, s = Math.max(60, Math.min(w, h) * .26);
+  function pt(e){ var r = cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*(w/r.width), y:(e.clientY-r.top)*(h/r.height)}; }
+  function stamp(x, y){
     ctx.beginPath();
-    ctx.moveTo(p.x, p.y + s*.4);
-    ctx.bezierCurveTo(p.x - s*1.3, p.y - s*.45, p.x - s*.55, p.y - s*1.2, p.x, p.y - s*.5);
-    ctx.bezierCurveTo(p.x + s*.55, p.y - s*1.2, p.x + s*1.3, p.y - s*.45, p.x, p.y + s*.4);
+    ctx.moveTo(x, y + s*.4);
+    ctx.bezierCurveTo(x - s*1.3, y - s*.45, x - s*.55, y - s*1.2, x, y - s*.5);
+    ctx.bezierCurveTo(x + s*.55, y - s*1.2, x + s*1.3, y - s*.45, x, y + s*.4);
     ctx.closePath(); ctx.fill();
   }
-  function check(){
-    var data = ctx.getImageData(0,0,w,h).data, clear = 0, total = 0;
-    for(var k=3;k<data.length;k+=160){ total++; if(data[k] < 40) clear++; }
-    if(total && clear/total > .12){
-      cv.remove(); bdIgnoreTapUntil = Date.now() + 700; bdScratchActive = false;
-      if(box.id === 'bdStage' && drawing && lastX !== null) bdSwipeX = lastX;
-      if(onReveal) onReveal();
+  function sw(e){
+    if(!drawing || done) return; var p = pt(e);
+    ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
+    if(last){
+      var dx = p.x - last.x, dy = p.y - last.y, n = Math.ceil(Math.sqrt(dx*dx + dy*dy) / (s*.35));
+      for(var j=1;j<=n;j++) stamp(last.x + dx*j/n, last.y + dy*j/n);
+    } else stamp(p.x, p.y);
+    last = p;
+    if(!reduce && Math.random() < .35){
+      var sp = el('span','bd-spark', Math.random() < .5 ? '✦' : '·'), r = cv.getBoundingClientRect(), br = box.getBoundingClientRect();
+      sp.style.left = (p.x * r.width / w + r.left - br.left) + 'px'; sp.style.top = (p.y * r.height / h + r.top - br.top) + 'px';
+      sp.style.setProperty('--dx', (Math.random()*40 - 20) + 'px'); box.appendChild(sp); setTimeout(function(){ sp.remove(); }, 900);
     }
   }
+  function reveal(){
+    done = true; drawing = false; bdIgnoreTapUntil = Date.now() + 700; bdScratchActive = false;
+    cv.style.transition = 'opacity .45s ease-out'; cv.style.opacity = '0'; cv.style.pointerEvents = 'none';
+    setTimeout(function(){ cv.remove(); }, 460);
+    if(onReveal) onReveal();
+  }
+  function check(){
+    pending = false; if(done) return;
+    var data = ctx.getImageData(0,0,w,h).data, clear = 0, total = 0;
+    for(var k=3;k<data.length;k+=160){ total++; if(data[k] < 40) clear++; }
+    if(total && clear/total > .15) reveal();
+  }
+  function queueCheck(){ if(!pending && !done){ pending = true; requestAnimationFrame(check); } }
   cv.addEventListener('pointerdown', function(e){
-    e.stopPropagation(); bdScratchActive = true; drawing = true; cv.classList.add('scratching');
-    try{ cv.setPointerCapture(e.pointerId); }catch(err){} sw(e); check();
+    e.stopPropagation(); if(done) return; bdScratchActive = true; drawing = true; last = null; cv.classList.add('scratching');
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){} sw(e); queueCheck();
   });
-  cv.addEventListener('pointermove', function(e){ e.stopPropagation(); sw(e); check(); });
+  cv.addEventListener('pointermove', function(e){ e.stopPropagation(); sw(e); queueCheck(); });
   function endScratch(e){
     if(e) e.stopPropagation();
-    drawing = false; cv.classList.remove('scratching'); check();
-    bdScratchActive = false;
+    drawing = false; last = null; cv.classList.remove('scratching'); check();
+    if(!done) bdScratchActive = false;
   }
   cv.addEventListener('pointerup', endScratch);
   cv.addEventListener('pointercancel', endScratch);
 }
+var bdGiftTimers = [], bdRun = 0;
+function bdLater(fn, ms){ bdGiftTimers.push(setTimeout(fn, ms)); }
+/* short synthesized effects: 'error' = two descending beeps, 'yay' = rising chime */
+var bdSfxCtx = null;
+function bdSfx(kind){
+  var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+  try{ bdSfxCtx = bdSfxCtx || new AC(); }catch(e){ return; }
+  var ac = bdSfxCtx; if(ac.state === 'suspended' && ac.resume) ac.resume();
+  function tone(f, t, dur, type, vol){
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+  }
+  var t = ac.currentTime + .02;
+  if(kind === 'chime'){
+    var base = [659.25, 783.99, 987.77, 1174.66][(Math.random()*4)|0];
+    tone(base, t, 1.6, 'sine', .16); tone(base * 2, t, .9, 'sine', .04); return;
+  }
+  if(kind === 'bless'){ [392, 493.88, 587.33, 783.99].forEach(function(f, i){ tone(f, t + i*.18, 2.4, 'sine', .12); }); return; }
+  if(kind === 'blow'){
+    var len = ac.sampleRate * .7, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for(var n=0;n<len;n++) d[n] = (Math.random()*2 - 1) * Math.pow(1 - n/len, 2);
+    var src = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 900; gg.gain.value = .25;
+    src.connect(f); f.connect(gg); gg.connect(ac.destination); src.start(t); return;
+  }
+  if(kind === 'thud'){
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .35);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.7, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .55);
+    var nl = ac.sampleRate * .18, nb = ac.createBuffer(1, nl, ac.sampleRate), nd = nb.getChannelData(0);
+    for(var u=0;u<nl;u++) nd[u] = (Math.random()*2 - 1) * Math.pow(1 - u/nl, 3);
+    var ns = ac.createBufferSource(), nf = ac.createBiquadFilter(), ng = ac.createGain();
+    ns.buffer = nb; nf.type = 'lowpass'; nf.frequency.value = 700; ng.gain.value = .5; ns.connect(nf); nf.connect(ng); ng.connect(ac.destination); ns.start(t); return;
+  }
+  if(kind === 'whoosh'){
+    var wl = ac.sampleRate * .28, wb = ac.createBuffer(1, wl, ac.sampleRate), wd = wb.getChannelData(0);
+    for(var q=0;q<wl;q++) wd[q] = (Math.random()*2 - 1) * Math.sin(Math.PI * q / wl);
+    var ws = ac.createBufferSource(), wf = ac.createBiquadFilter(), wg = ac.createGain();
+    ws.buffer = wb; wf.type = 'bandpass'; wf.Q.value = 2; wf.frequency.setValueAtTime(500, t); wf.frequency.exponentialRampToValueAtTime(2600, t + .26);
+    wg.gain.value = .35; ws.connect(wf); wf.connect(wg); wg.connect(ac.destination); ws.start(t);
+    tone(880, t + .05, .12, 'sine', .05); return;
+  }
+  if(kind === 'error'){ tone(520, t, .16, 'square', .12); tone(390, t + .2, .26, 'square', .12); }
+  else { [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, t + i*.11, i === 3 ? .7 : .22, 'triangle', .28); }); tone(1568, t + .44, .6, 'sine', .08); }
+}
+function bdGiftReset(){
+  bdRun++; bdGiftTimers.forEach(clearTimeout); bdGiftTimers = [];
+  document.querySelectorAll('.bd-load,.bd-after,.bd-chase').forEach(function(n){ n.remove(); });
+}
+function bdLoader(host){
+  var w = el('div','bd-load'), msg = el('p','bd-load-msg'), track = el('div','bd-load-track'), bar = el('div','bd-load-bar'), fill = el('i'), pct = el('small');
+  var heart = el('span','bd-load-heart'), beat = el('span', null, '✿'), cur = 0, raf = 0;
+  heart.appendChild(beat); bar.appendChild(fill); track.appendChild(bar); track.appendChild(heart);
+  w.appendChild(msg); w.appendChild(track); w.appendChild(pct); host.appendChild(w); pct.textContent = '0%';
+  w.style.visibility = 'hidden'; /* nothing to peek at under the scratch card */
+  return {
+    box:w,
+    say:function(t, cb){ bdTypeInto(msg, t, cb); },
+    show:function(){ w.style.visibility = ''; },
+    to:function(n, sec){
+      var ease = 'cubic-bezier(.25,.8,.3,1)';
+      fill.style.transition = 'width ' + sec + 's ' + ease; heart.style.transition = 'left ' + sec + 's ' + ease;
+      void fill.offsetWidth; fill.style.width = n + '%'; heart.style.left = n + '%';
+      /* count the number up alongside the bar */
+      var from = cur, t0 = performance.now(), ms = sec * 1000; cancelAnimationFrame(raf);
+      (function tick(now){
+        var k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+        cur = Math.round(from + (n - from) * e); pct.textContent = cur + '%';
+        if(k < 1 && w.isConnected) raf = requestAnimationFrame(tick);
+      })(t0);
+    },
+    fail:function(t, cb){ cancelAnimationFrame(raf); beat.textContent = '✿'; w.classList.remove('fail'); void w.offsetWidth; w.classList.add('fail'); bdTypeInto(msg, t, cb); },
+    retry:function(){ w.classList.remove('fail'); beat.textContent = '✿'; },
+    win:function(t, cb){
+      w.classList.remove('fail'); w.classList.add('win'); beat.textContent = '❀'; bdTypeInto(msg, t, cb);
+      /* the red thread ties itself into a heart between the two moons */
+      var knot = document.createElementNS('http://www.w3.org/2000/svg','svg'); knot.setAttribute('class','bd-load-knot'); knot.setAttribute('viewBox','0 0 46 42');
+      knot.innerHTML = '<path d="M2 36 C10 36 14 33 23 38 C14 30 4 22 6 13 C8 4 19 3 23 13 C27 3 38 4 40 13 C42 22 32 30 23 38 C32 33 36 36 44 36"/>';
+      track.appendChild(knot);
+      if(reduce) return;
+      for(var k=0;k<14;k++){
+        var h = el('span','bd-load-burst', k % 3 ? '✿' : '✦'), a = Math.PI*2*k/14, r = 60 + Math.random()*50;
+        h.style.setProperty('--dx', Math.cos(a)*r + 'px'); h.style.setProperty('--dy', Math.sin(a)*r + 'px');
+        h.style.animationDelay = (Math.random()*.15) + 's'; track.appendChild(h);
+      }
+    }
+  };
+}
+/* type text into a node letter by letter; timers go through bdLater so bdGiftReset stops them */
+function bdTypeInto(node, text, cb, slow){
+  var chars = Array.from(text), i = 0; node.textContent = '';
+  if(reduce){ node.textContent = text; if(cb) bdLater(cb, 0); return; }
+  (function next(){
+    if(i >= chars.length){ if(cb) cb(); return; }
+    var ch = chars[i++]; node.textContent += ch;
+    /* slow mode reads like a person typing: a pause after each line and sentence */
+    bdLater(next, !slow ? 38 : ch === '\n' ? 650 : /[?.,!]/.test(ch) ? 260 : 85 + Math.random()*35);
+  })();
+}
+/* run [delay, action] pairs one after another */
+function bdSteps(list){
+  var at = 0; list.forEach(function(x){ at += x[0]; bdLater(x[1], at); });
+}
 function bdPrank(btn){
-  btn.remove();
+  btn.remove(); bdGiftReset();
   bdShow('bdLetterView', false); bdShow('bdPrankView', true);
-  var t = $('bdPrankText'); t.classList.remove('revealed'); bdShow('bdBack', false);
-  bdScratch($('bdPrankStage'), '', function(){
-    bdStopDrum();
-    t.classList.add('revealed'); bdShow('bdBack', true);
-    bdPlayFile(bdVal('Prank'));
+  var stage = $('bdPrankStage'), t = $('bdPrankText');
+  t.hidden = true; bdShow('bdBack', false); $('bdBack').textContent = 'Continue Letter ♡';
+  var L = bdLoader(stage);
+  var run = bdRun;
+  bdScratch(stage, '', function(){
+    bdStopDrum(); L.show();
+    L.say('Wait, maya… the best gifts take their time to unwrap 🎁', function(){
+      L.to(40, 1.4);
+      bdLater(function(){
+        L.say('Wrapping it with all the love I have for you… this might take forever 💕', function(){
+          L.to(80, 1.4);
+          bdLater(function(){
+            L.say('99%… almost thereee', function(){
+              L.to(99, 3);
+              bdLater(function(){
+                L.fail('Gift unpacking failed 💔 Nothing I found came close to being as cute as you. Try again next year 😉');
+                bdPlayFile(bdVal('Prank'), function(){
+                  if(run !== bdRun) return;
+                  bdLater(function(){
+                    var after = el('p','bd-after'); L.box.appendChild(after);
+                    bdTypeInto(after, 'The real gift was never in a box. It’s me, yours for every birthday to come. No returns, no exchanges ❤️', function(){ bdShow('bdBack', true); });
+                  }, 1200);
+                });
+              }, 3400);
+            });
+          }, 1500);
+        });
+      }, 1500);
+    });
   });
   bdDrum();
 }
-function bdBack(){ bdShow('bdPrankView', false); bdShow('bdLetterView', true); bdTypeFrom(3); }
+/* second gift teaser: the box runs from her taps a few times, then lets itself be caught */
+var bdChaseLines = [
+  'Catch it first, maya 😉',
+  'Too slow, kuchuri 😌',
+  'Nope. You have to want it more 😏',
+  'Okay, last time… maybe',
+  'Fine, you win. You always do 🙈'
+];
+function bdChase(stage, run, done){
+  var wrap = el('div','bd-chase'), say = el('p','bd-chase-say'), hud = el('div','bd-chase-hud');
+  var box = el('button','bd-giftbox bd-runner'); box.type = 'button'; box.setAttribute('aria-label','Catch your gift');
+  box.innerHTML = '<span class="bd-box-lid"></span><span class="bd-box-base"></span><span class="bd-box-ribbon"></span><span class="bd-box-bow">♡</span><span class="bd-box-knot"></span>';
+  var tries = 0, dodges = 3, caught = false, x = 0, y = 0;
+  wrap.appendChild(say); wrap.appendChild(hud); wrap.appendChild(box); stage.appendChild(wrap);
+  function setHud(){ hud.innerHTML = 'tries <b>' + tries + '</b>'; }
+  function tease(t){ say.textContent = t; say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop'); }
+  function place(first){
+    var W = wrap.clientWidth, H = wrap.clientHeight, bw = box.offsetWidth, bh = box.offsetHeight, top = say.offsetTop + say.offsetHeight + 8;
+    var nx, ny, k = 0;
+    do {
+      nx = 10 + Math.random() * Math.max(0, W - bw - 20);
+      ny = top + Math.random() * Math.max(0, H - bh - top - 10);
+      k++;
+    } while(!first && k < 20 && Math.hypot(nx - x, ny - y) < Math.min(W, 320) * .38);
+    if(first){ nx = (W - bw) / 2; ny = top + Math.max(0, (H - bh - top) / 2); }
+    x = nx; y = ny; box.style.left = x + 'px'; box.style.top = y + 'px';
+  }
+  setHud(); tease(bdChaseLines[0]); place(true);
+  box.addEventListener('pointerdown', function(e){
+    e.preventDefault(); e.stopPropagation();
+    if(caught || run !== bdRun) return;
+    tries++; setHud();
+    if(tries <= dodges){
+      bdSfx('whoosh'); tease(bdChaseLines[tries]); box.classList.remove('dodge'); void box.offsetWidth; box.classList.add('dodge'); place(false);
+      return;
+    }
+    caught = true; bdSfx('chime'); tease(bdChaseLines[4]); wrap.classList.add('caught');
+    bdLater(function(){ if(run !== bdRun) return; wrap.remove(); done(); }, 1700);
+  });
+}
+function bdBack(){
+  bdGiftReset();
+  bdAudios.forEach(function(a){ a._stopped = true; try{ a.pause(); }catch(e){} }); bdAudios = [];
+  if(window.__musicResume) window.__musicResume();
+  bdShow('bdPrankView', false); bdShow('bdLetterView', true);
+  if(!$('bdBody').querySelector('.bd-cont')) bdTypeFrom(3);
+}
 function bdSlides(){
   var p = (bdLetter.photos || []).filter(Boolean);
   return [
-    {id:p[0] || null, cap:'The skirt you once wished for ♡', pop:'', text:bdVal('SkirtText') || 'You once said you would love to wear a skirt — I remembered. ♡'},
-    {id:p[1] || null, cap:'Nah, there is more…', pop:"You thought this boy just gave you that? nah there's more...", text:''},
-    {id:bdVal('RingPhoto') || p[2] || null, cap:'A little promise for you ♡', pop:'', text:bdVal('RingText') || 'Marquise crystal, silver, minimal — a small promise that I am always yours. ♡'},
-    {better:true, cap:'better luck next year 😜', pop:''}
+    {id:bdLetter.bdCakePhoto || p[0] || null, clue:'Something sweet for you…', cap:'Your cake 🎂', text:'A vanilla cake, to keep our love pure and smooth 🤍'},
+    {id:bdLetter.bdFlowersPhoto || p[1] || null, clue:'Something that blooms…', cap:'Your flowers 🌹', text:'And a cake can’t come alone. Flowers for my queen 🌹👑'},
+    {id:bdLetter.bdSkirtPhoto || p[2] || null, clue:'Something you once asked for 😌', cap:'Your skirt ♡', text:bdLetter.bdSkirtText || 'You said you wanted to wear one. Aba your boo wants to see. Wear it for me 😜'},
+    {better:true, clue:'One more… the last one 😏', cap:'Better luck next year 😜', text:'Kina? Aajhai aaunchha jasto lagyo? Cake khayau, flowers payau, skirt payau, ani boyfriend pani free ma. Kati lobi vako budi ammai 🤣'}
   ];
 }
 function bdRenderSlide(i){
   var s = bdSlides()[i], st = $('bdStage'); st.textContent = '';
-  if(s.better) st.appendChild(el('p','bd-better','better luck next year 😜'));
+  if(s.better){
+    var card = el('div','bd-better-card'); card.appendChild(el('p','bd-better','Better luck next year 😜'));
+    card.appendChild(el('p','bd-better-text')); st.appendChild(card);
+  }
   else if(s.id) st.appendChild(frame(s.id, '4/3', s.cap));
   else {
     var ph = el('div','bd-ph'), art = el('div','bd-ph-art');
@@ -168,28 +389,70 @@ function bdRenderSlide(i){
     ph.appendChild(art); ph.appendChild(el('p','bd-ph-msg', s.cap));
     ph.appendChild(el('small',null,'Add your real photo in Private room ♡')); st.appendChild(ph);
   }
-  if(s.text && !s.better) st.appendChild(el('p','bd-slide-cap', s.text));
+  if(s.text && !s.better) st.appendChild(el('p','bd-slide-cap'));
+  if(i < 3){ var dots = el('div','bd-slide-count'); for(var di=0;di<3;di++){ var dd = el('i'); if(di <= i) dd.className = 'on'; dots.appendChild(dd); } st.appendChild(dots); }
   if(!reduce && st.animate) st.animate([{opacity:.25,transform:'translateX(18px)'},{opacity:1,transform:'none'}], {duration:450,easing:'ease-out'});
   bdShow('bdPop', false); bdShow('bdFinal', false); bdShow('bdReplay', false);
 }
 function bdStageSlide(i, scratch){
   bdSlide = i; bdRenderSlide(i);
+  if(!scratch){ var cn = $('bdStage').querySelector('.bd-slide-cap'); if(cn) cn.textContent = bdSlides()[i].text; }
+  if(!scratch && bdSlides()[i].better){ var sb = $('bdStage').querySelector('.bd-better'), tb = $('bdStage').querySelector('.bd-better-text'); sb.classList.add('slam'); tb.textContent = bdSlides()[i].text; }
   if(scratch){
-    bdScratch($('bdStage'), '', function(){
+    bdScratch($('bdStage'), bdSlides()[i].clue, function(){
       bdStopDrum();
-      var s = bdSlides()[i];
-      if(s.pop){ $('bdPop').textContent = s.pop; bdShow('bdPop', true); }
-      if(s.better) setTimeout(bdFinishCelebration, reduce ? 200 : 2800);
+      var capEl = $('bdStage').querySelector('.bd-slide-cap'); if(capEl) bdTypeInto(capEl, bdSlides()[i].text, null, true);
+      if(bdSlides()[i].better){
+        /* the tease types itself out line by line after the reveal, then the celebration begins */
+        var bst = $('bdStage'), bt = bst.querySelector('.bd-better-text'), stamp = bst.querySelector('.bd-better');
+        /* a beat of silence, then the verdict slams down like a stamp */
+        bdLater(function(){
+          bdSfx('thud'); stamp.classList.add('slam'); bst.classList.remove('bd-quake'); void bst.offsetWidth; bst.classList.add('bd-quake');
+          if(!reduce) for(var d=0;d<14;d++){
+            var dot = el('span','bd-ink'), ang = Math.PI*2*d/14 + Math.random()*.3, dist = 70 + Math.random()*70;
+            dot.style.setProperty('--dx', Math.cos(ang)*dist + 'px'); dot.style.setProperty('--dy', Math.sin(ang)*dist*.55 + 'px');
+            dot.style.width = dot.style.height = (4 + Math.random()*7) + 'px'; stamp.parentNode.appendChild(dot);
+          }
+          bdLater(function(){ bt.classList.add('typing');
+        bdTypeInto(bt, bdSlides()[i].text.replace(/\? /g, '?\n').replace(/, ani /, ',\nani ').replace(/\. /g, '.\n'), function(){ bt.classList.remove('typing'); bdLater(bdFinishCelebration, 3500); }, true);
+          }, 1100);
+        }, 700);
+      }
     });
     bdDrum();
   }
 }
 function bdGo(i){
-  if(i < 0 || i > 3 || bdScratchActive || $('bdStage .bd-scratch')) return;
+  if(i < 0 || i > 3 || bdScratchActive || $('bdStage').querySelector('.bd-scratch')) return;
   bdStageSlide(i, i > bdSlide);
 }
 function bdFinalGift(btn){
-  btn.remove(); bdShow('bdLetterView', false); bdShow('bdGiftView', true); bdStageSlide(0, true);
+  btn.remove(); bdGiftReset(); bdShow('bdLetterView', false); bdShow('bdGiftView', true);
+  bdShow('bdPop', false); bdShow('bdFinal', false); bdShow('bdReplay', false);
+  var st = $('bdStage'); st.textContent = '';
+  var L = bdLoader(st), run = bdRun;
+  /* each step gets next(); typed lines call next when the last letter lands */
+  function wait(ms){ return function(next){ bdLater(next, ms); }; }
+  function say(t){ return function(next){ L.say(t, next); }; }
+  function fail(t){ return function(next){ L.fail(t, next); }; }
+  function go(n, sec){ return function(next){ L.to(n, sec); next(); }; }
+  function seq(list){ var i = 0; (function next(){ if(run !== bdRun || i >= list.length) return; list[i++](next); })(); }
+  bdScratch(st, '', function(){
+    bdStopDrum();
+    bdChase(st, run, function(){ L.show();
+    seq([
+      say('Loading your real gift… wrapped slowly, with all my love 🎁'), go(95, 1.2), wait(1500),
+      go(97, 2), wait(2300),
+      function(next){ bdSfx('error'); next(); }, fail('Error 💔 Gift too precious to unpack. Even the server is jealous of you 😌'), wait(1800),
+      function(next){ L.retry(); L.to(20, .2); next(); }, say('Retrying… for you, I would try a thousand times 💕'), go(97, 1.8), wait(2100),
+      function(next){ bdSfx('error'); next(); }, fail('Error 💔 I forgot the password. I only remember your smile 🤦'), wait(1800),
+      function(next){ L.retry(); next(); }, say('One last try… hold my hand, maya 🤍'), go(100, 1.8), wait(2100),
+      function(next){ bdSfx('yay'); L.win('Yayyy! It’s yours now, just like me 🎉', next); }, wait(1800),
+      function(){ bdStageSlide(0, false); } /* she already scratched to open the gift: show the cake straight away */
+    ]);
+    });
+  });
+  bdDrum();
 }
 function bdFloatHearts(){
   $('bdHearts').textContent = ''; if(reduce) return;
@@ -201,11 +464,13 @@ function bdFloatHearts(){
 }
 function bdReturnToLetters(){
   var c = $('bdCelebrate'), v = $('bdVideo');
-  c.hidden = true; c.setAttribute('aria-hidden','true'); c.classList.remove('film');
+  c.hidden = true; c.setAttribute('aria-hidden','true'); c.classList.remove('film','bd-dusk');
+  bdQuoteStop(); $('bdQuote').textContent = ''; bdShowCelebrateClose(false); bdBalloonStop(); bdShowHint('');
+  var oldCandles = $('bdCandles'); if(oldCandles) oldCandles.remove();
   $('bdCelebrateTitle').hidden = false;
   try{ v.pause(); }catch(e){} v.hidden = true; v.removeAttribute('src'); v.onended = v.onerror = v.ontimeupdate = null;
-  $('bdAsk').hidden = true; $('bdYesField').textContent = ''; bdAsked = true;
-  $('bdBalloons').textContent = ''; $('bdPetals').textContent = ''; $('bdPhotos').textContent = '';
+  bdAskReset(); $('bdAsk').hidden = true; bdAsked = true;
+  $('bdBalloons').textContent = ''; $('bdPetals').textContent = '';
   if(bdCelebrateTimer){ clearTimeout(bdCelebrateTimer); bdCelebrateTimer = null; }
   if(window.__musicResume) window.__musicResume();
   var card = document.querySelector('#envGrid .birthday-env') || document.getElementById('letters');
@@ -216,10 +481,7 @@ function bdReturnToLetters(){
   }
 }
 function bdRomance(){
-  var box = $('bdPhotos'), petals = $('bdPetals'); box.textContent = ''; petals.textContent = '';
-  var chosen = (bdLetter && bdLetter.celebrationPhotos || []).filter(Boolean);
-  if(!chosen.length && bdLetter && bdLetter.photos) chosen = bdLetter.photos.filter(Boolean);
-  chosen.slice(0,3).forEach(function(id){ box.appendChild(frame(id, '1/1', bdLetter.title || '')); });
+  var petals = $('bdPetals'); petals.textContent = '';
   for(var k=0;k<16;k++){
     var s = el('span','bd-petal', k % 3 ? '♥' : '❀');
     s.style.left = (3 + Math.random()*94) + '%';
@@ -228,113 +490,409 @@ function bdRomance(){
     petals.appendChild(s);
   }
 }
+/* lines from his letter, revealed one by one as she pops balloons */
+var bdBalloonNotes = ['Sadhai yestai hasi rakha la','Mero bholi timi bana la maya','Yo janma ra arko pani timi nai hau mero','Aaja pani, bholi pani, for the rest of our life','A spark that never ends','Thakda mero kaadh ma adesh lagnu','Darauda mero haat samatnu','I never want to stop learning you'];
+var bdBalloonTimer = null, bdNoteIdx = 0;
+function bdBalloonStop(){ if(bdBalloonTimer){ clearInterval(bdBalloonTimer); bdBalloonTimer = null; } }
+function bdSpawnBalloon(){
+  /* a slow paper lantern; touching one releases a line from the letter */
+  var box = $('bdBalloons');
+  if(!box || box.querySelectorAll('.bd-lantern').length > 9) return;
+  var b = el('button','bd-lantern'); b.type = 'button'; b.setAttribute('aria-label','Open a lantern');
+  b.style.left = (4 + Math.random()*88) + '%';
+  b.style.setProperty('--s', (.75 + Math.random()*.5).toFixed(2));
+  b.style.setProperty('--sway', ((Math.random()*2 - 1) * 40).toFixed(0) + 'px');
+  b.style.animationDuration = (14 + Math.random()*6) + 's';
+  b.addEventListener('animationend', function(e){ if(e.target === b && e.animationName === 'bdlantern') b.remove(); });
+  b.addEventListener('pointerdown', function(e){
+    e.stopPropagation(); if(b.classList.contains('opened')) return;
+    var r = b.getBoundingClientRect(), br = box.getBoundingClientRect();
+    b.classList.add('opened'); bdSfx('chime');
+    var note = el('span','bd-balloon-note', bdBalloonNotes[bdNoteIdx++ % bdBalloonNotes.length]);
+    note.style.left = Math.min(Math.max(r.left - br.left + r.width/2, 140), br.width - 140) + 'px'; note.style.top = (r.top - br.top) + 'px';
+    box.appendChild(note); setTimeout(function(){ note.remove(); }, 4200);
+  });
+  box.appendChild(b);
+}
 function bdParty(){
-  var c = $('bdCelebrate'), box = $('bdBalloons'), colors = ['#c4574a','#e0b358','#8e2b2b','#d9a24a','#b03a3a','#e8c77c'];
+  var c = $('bdCelebrate'), box = $('bdBalloons');
   c.classList.remove('film'); $('bdCelebrateTitle').hidden = false;
-  box.textContent = '';
-  for(var k=0;k<22;k++){
-    var b = el('span','bd-balloon');
-    b.style.setProperty('--c', colors[k % colors.length]);
-    b.style.left = (3 + Math.random()*92) + '%';
-    b.style.animationDelay = (Math.random()*2.5) + 's';
-    b.style.animationDuration = (5 + Math.random()*3) + 's';
-    box.appendChild(b);
-  }
+  c.classList.add('bd-dusk'); /* evening sky so the lanterns glow */
+  box.textContent = ''; bdNoteIdx = 0; bdBalloonStop();
+  for(var k=0;k<5;k++) setTimeout(bdSpawnBalloon, k * 700);
+  if(!reduce) bdBalloonTimer = setInterval(bdSpawnBalloon, 2200);
+  bdShowHint('Each lantern carries a few words from me. Touch one, maya');
   var fin = bdVal('Final'), voice = bdVal('Voice'), tune = bdVal('Tune');
   if(fin || voice || tune){
     bdPlayFile(fin, function(){ bdPlayFile(voice, function(){ bdPlayFile(tune); }); });
   } else if(window.__musicResume) window.__musicResume();
-  bdCelebrateTimer = setTimeout(bdReturnToLetters, 11000);
+  /* the quote belongs to the end: type it once the video is over, then the wish, then she may leave */
+  bdTypeQuote(bdWish);
 }
-function bdShowAsk(){
-  bdYesCount = 0; bdNoClicks = 0;
-  $('bdAskQ').textContent = bdVal('AskQuestion') || 'Be mine, in this life and every one after? ♡';
-  $('bdAskSub').textContent = 'There is only one right answer, my love ♡';
-  $('bdAskCount').textContent = ''; $('bdYes').style.transform = 'scale(1)';
-  $('bdNo').style.transform = ''; $('bdNo').style.opacity = '1'; $('bdNo').style.display = '';
-  $('bdAskArrow').hidden = true;
-  $('bdYesField').textContent = '';
-  var prog = $('bdAskProgress'), noprog = $('bdAskNoProgress'), petals = $('bdAskPetals');
-  prog.textContent = ''; noprog.textContent = ''; petals.textContent = '';
-  for(var k=0;k<10;k++) prog.appendChild(el('i','','♥'));
-  for(var n=0;n<5;n++) noprog.appendChild(el('i','','♥'));
-  for(var p=0;p<16;p++){
-    var s = el('span','bd-ask-petal', p % 3 ? '♥' : '❀');
-    s.style.left = (3 + Math.random()*94) + '%';
-    s.style.animationDelay = (Math.random()*8) + 's';
-    s.style.animationDuration = (8 + Math.random()*4) + 's';
-    petals.appendChild(s);
+function bdShowHint(t){
+  var h = $('bdCHint');
+  if(!h){ h = el('p','bd-c-hint'); h.id = 'bdCHint'; $('bdScene').insertBefore(h, $('bdQuote')); }
+  h.hidden = !t; h.textContent = t || '';
+}
+function bdWish(){
+  var num = $('bdScene').querySelector('.bd-c-num'); if(!num){ bdShowCelebrateClose(true); return; }
+  var cake = $('bdCandles');
+  if(!cake){
+    cake = el('div','bd-candles'); cake.id = 'bdCandles';
+    for(var k=0;k<2;k++){ var cd = el('span','bd-candle'); cd.appendChild(el('i','bd-flame')); cake.appendChild(cd); }
+    num.parentNode.insertBefore(cake, num);
   }
-  $('bdAsk').hidden = false;
+  cake.className = 'bd-candles lit'; num.classList.add('wish');
+  bdShowHint('Close your eyes and make a wish… then tap the candles to blow them out');
+  function blow(e){
+    if(e) e.stopPropagation();
+    cake.removeEventListener('click', blow); num.removeEventListener('click', blow);
+    bdSfx('blow'); cake.className = 'bd-candles out'; num.classList.remove('wish');
+    setTimeout(function(){ bdSfx('bless'); bdConfetti(); }, 500);
+    bdShowHint('Your wish is safe with me. I will spend my life making it come true ♡');
+    setTimeout(function(){ bdShowCelebrateClose(true); }, 1800);
+  }
+  cake.addEventListener('click', blow); num.addEventListener('click', blow);
 }
-function bdSprinkleYes(n, big, from){
-  var words = from === 'no' ? ['Yes? ♡'] : ['Yes 😘','YES🫶🏻','yes ♡','YES ♡','Yes forever ♡'];
-  for(var k=0;k<n;k++){
-    var w = el('span','bd-yes-word', words[Math.floor(Math.random()*words.length)]);
-    w.style.left = (3 + Math.random()*92) + '%'; w.style.top = (4 + Math.random()*88) + '%';
-    w.style.fontSize = (big ? 1.6 + Math.random()*2.6 : 1 + Math.random()*2.2) + 'rem';
-    w.style.animationDelay = (Math.random()*.4) + 's';
-    $('bdYesField').appendChild(w);
+function bdConfetti(){
+  /* slow rose petals and a few gold sparks drifting down */
+  if(reduce) return;
+  var box = $('bdBalloons');
+  for(var k=0;k<36;k++){
+    var p = el('span', k % 3 ? 'bd-fall petal' : 'bd-fall spark', k % 3 ? '❀' : '✦');
+    p.style.left = (Math.random()*100) + '%';
+    p.style.setProperty('--sway', ((Math.random()*2 - 1) * 60).toFixed(0) + 'px');
+    p.style.setProperty('--rot', ((Math.random()*2 - 1) * 360).toFixed(0) + 'deg');
+    p.style.animationDuration = (5 + Math.random()*4) + 's'; p.style.animationDelay = (Math.random()*2.5) + 's';
+    box.appendChild(p); (function(n){ setTimeout(function(){ n.remove(); }, 12000); })(p);
   }
 }
-function bdTrackYes(grow){
-  $('bdYes').style.transform = 'scale(' + (1 + Math.min(bdYesCount,10)*grow + bdNoClicks*.12) + ')';
-  $('bdAskCount').textContent = bdYesCount + ' / 10';
-  Array.prototype.forEach.call($('bdAskProgress').children, function(h,k){ h.classList.toggle('on', k < bdYesCount); });
+function bdShowCelebrateClose(on){
+  var b = $('bdCelebrateClose');
+  if(!b){
+    b = el('button','btn bd-c-close','Back to our letters ♡'); b.id = 'bdCelebrateClose'; b.type = 'button';
+    b.addEventListener('click', function(e){ e.stopPropagation(); bdReturnToLetters(); });
+    $('bdScene').appendChild(b);
+  }
+  b.hidden = !on;
 }
-function bdCheckDone(){
-  if(bdYesCount < 10) return;
-  bdSprinkleYes(44, true, 'yes');
-  setTimeout(function(){
-    $('bdAsk').hidden = true; $('bdYesField').textContent = ''; bdAsked = true;
-    var v = $('bdVideo'); try{ var p = v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
-  }, reduce ? 200 : 1600);
+function bdAskTimer(fn, ms){ bdAskTimers.push(setTimeout(fn, reduce ? Math.min(ms,60) : ms)); }
+function bdAskReset(){
+  bdAskTimers.forEach(clearTimeout); bdAskTimers = []; if(bdLineTimer){ clearTimeout(bdLineTimer); bdLineTimer = null; }
+  bdYesCount = 0; bdNoClicks = 0; bdLocked = false;
+  var ask = $('bdAsk'); if(!ask) return;
+  ask.classList.remove('warm','dim','shake','droop','revealed','frozen');
+  ask.style.setProperty('--warm', 0);
+  ['bdAskWords','bdAskPetals','bdAskSparkles','bdYesField','bdAskFx'].forEach(function(id){ $(id).textContent = ''; }); $('bdAskWords').style.opacity = '';
+  $('bdAskFinale').hidden = true; $('bdFinaleText').textContent = '';
+  $('bdAskQ').classList.remove('typing'); $('bdAskSeal').classList.remove('ring','spin'); $('bdYes').classList.remove('cap');
+  $('bdYes').style.setProperty('--bdScale', 1); $('bdNo').style.display = ''; $('bdNo').style.opacity = '1'; $('bdNo').style.transform = '';
+  $('bdNo').textContent = 'No'; $('bdNo').classList.remove('fade-heart');
+  $('bdAskArrow').hidden = true; $('bdBars').classList.remove('mode-yes','mode-no');
+  var sm = $('siteMusic'); if(sm && window.__bdVolOld !== undefined){ sm.volume = window.__bdVolOld; window.__bdVolOld = undefined; }
+  bdAskMusic(false);
+}
+/* the question's own music (bdAskAudio), faded in while the video waits, faded out when she leaves */
+var bdAskFade = null;
+function bdAskMusic(on){
+  var a = $('bdAskLoop'), src = bdVal('AskAudio'); if(!a) return;
+  clearInterval(bdAskFade); bdAskFade = null;
+  if(!on){
+    if(a.paused) return;
+    /* fade out over ~0.6s so the handoff back to the video's own sound is soft */
+    bdAskFade = setInterval(function(){ a.volume = Math.max(0, a.volume - .1); if(a.volume <= 0){ clearInterval(bdAskFade); bdAskFade = null; try{ a.pause(); }catch(e){} } }, 80);
+    return;
+  }
+  if(!src) return;
+  if(a.getAttribute('src') !== src) a.src = src;
+  a.loop = true; a.volume = 0; try{ a.currentTime = 0; }catch(e){}
+  var p = a.play(); if(p && p.catch) p.catch(function(){});
+  bdAskFade = setInterval(function(){ a.volume = Math.min(.7, a.volume + .05); if(a.volume >= .7){ clearInterval(bdAskFade); bdAskFade = null; } }, 120);
+}
+function bdTypeLine(text){
+  var box = $('bdAskSub'); if(bdLineTimer){ clearTimeout(bdLineTimer); bdLineTimer = null; } box.textContent = '';
+  if(reduce){ box.textContent = text; return; }
+  var chars = Array.from(text), i = 0;
+  (function step(){ if(i >= chars.length){ bdLineTimer = null; return; } box.textContent += chars[i++]; bdLineTimer = setTimeout(step, 22); })();
+}
+function bdTypeQuestion(){
+  var box = $('bdAskQ'), text = bdVal('AskQuestion') || 'Be mine, in this life and every one after? ♡';
+  box.textContent = ''; if(reduce){ box.textContent = text; $('bdAsk').classList.add('revealed'); bdLocked = false; return; }
+  box.classList.add('typing'); var chars = Array.from(text), i = 0;
+  (function step(){
+    if(i >= chars.length){ box.classList.remove('typing'); $('bdAsk').classList.add('revealed'); bdLocked = false; return; }
+    box.textContent += chars[i++]; bdAskTimer(step, 46);
+  })();
+}
+function bdFx(kind){
+  var fx = $('bdAskFx'), cx = window.innerWidth/2, cy = window.innerHeight/2;
+  function put(cls, text, x, y, vars){
+    var s = el('span','fx ' + cls, text); s.style.left = x + 'px'; s.style.top = y + 'px';
+    for(var k in vars) s.style.setProperty(k, vars[k]); fx.appendChild(s); bdAskTimer(function(){ s.remove(); }, 2400);
+  }
+  if(kind === 'petalBurst') for(var k=0;k<10;k++) put('fx-petal','❀',cx,cy,{'--dx':((Math.random()*360-180)|0)+'px','--dy':((Math.random()*300-160)|0)+'px'});
+  if(kind === 'twoHearts'){ put('fx-heart','♥',cx-90,cy,{'--x1':'-20px','--x2':'70px'}); put('fx-heart','♥',cx+90,cy,{'--x1':'20px','--x2':'-70px'}); }
+  if(kind === 'ring'){ $('bdAskSeal').classList.add('ring'); bdAskTimer(function(){ $('bdAskSeal').classList.remove('ring'); }, 1200); }
+  if(kind === 'broken'){ put('fx-half','♥',cx,cy,{'--half':'-70px'}); put('fx-half','♥',cx,cy,{'--half':'70px'}); }
+  if(kind === 'spinShower'){ $('bdAskSeal').classList.add('spin'); bdAskTimer(function(){ $('bdAskSeal').classList.remove('spin'); }, 1200); put('fx-petal','♥',cx,cy,{'--dx':'120px','--dy':'-140px'}); put('fx-petal','♥',cx,cy,{'--dx':'-120px','--dy':'-140px'}); }
+  if(kind === 'travel') put('fx-travel','♥',cx,cy,{});
+  if(kind === 'glow'){ $('bdAsk').querySelector('.bd-ask-inner').classList.add('glow'); bdAskTimer(function(){ $('bdAsk').querySelector('.bd-ask-inner').classList.remove('glow'); }, 1800); }
+  if(kind === 'wobble'){ put('fx-wobble','♥',cx-24,cy,{}); put('fx-wobble','♥',cx+24,cy,{}); }
+  if(kind === 'slowDim'){ $('bdAsk').classList.add('dim'); Array.prototype.forEach.call(document.querySelectorAll('.bd-ask-petal'), function(p){ p.style.animationDuration = '18s'; }); }
+  if(kind === 'heartbeat') $('bdYes').classList.add('cap');
+  if(kind === 'shake'){ $('bdAsk').classList.add('shake'); bdAskTimer(function(){ $('bdAsk').classList.remove('shake'); }, 600); }
+  if(kind === 'droop') $('bdAsk').classList.add('droop');
+  if(kind === 'slideAside'){ var no = $('bdNo'); no.style.transform = 'translateX(26px)'; bdAskTimer(function(){ no.style.transform = ''; }, 900); }
+  if(kind === 'shrinkHeart'){
+    var no = $('bdNo'); no.classList.add('fade-heart'); no.textContent = '♡'; no.style.opacity = '0';
+    bdAskTimer(function(){ no.style.display = 'none'; }, 800);
+  }
+  if(kind === 'hurt'){ put('fx-half','♥',cx,cy,{'--half':'-26px'}); put('fx-half','♥',cx,cy,{'--half':'26px'}); }
+  if(kind === 'heartBreak'){
+    $('bdAsk').classList.add('sad'); bdAskTimer(function(){ $('bdAsk').classList.remove('sad'); }, 1400);
+    put('fx-half','♥',cx,cy,{'--half':'-34px'}); put('fx-half','♥',cx,cy,{'--half':'34px'});
+  }
+  if(kind === 'sadDroop'){
+    $('bdAsk').classList.add('sad','droop'); bdAskTimer(function(){ $('bdAsk').classList.remove('sad','droop'); }, 1400);
+    put('fx-half','♥',cx,cy,{'--half':'-20px'});
+  }
+  if(kind === 'sadSlide'){
+    var nb = $('bdNo'); nb.style.transform = 'translateX(26px)'; bdAskTimer(function(){ nb.style.transform = ''; }, 900);
+    $('bdAsk').classList.add('sad'); bdAskTimer(function(){ $('bdAsk').classList.remove('sad'); }, 1200);
+  }
+  if(kind === 'arrow'){
+    $('bdAskArrow').hidden = false;
+    for(var a=0;a<5;a++) put('fx-petal','✦',cx+40,cy,{'--dx':((Math.random()*80-40)|0)+'px','--dy':((Math.random()*60-30)|0)+'px'});
+  }
+  if(kind === 'bloom'){
+    for(var b=0;b<12;b++) put('fx-petal','♥',cx,cy,{'--dx':((Math.random()*420-210)|0)+'px','--dy':((Math.random()*360-180)|0)+'px'});
+  }
+  if(kind === 'ripple'){
+    var r = $('bdYesRipple'); if(r){ r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); }
+  }
+}
+var bdYesMoments = ['petalBurst','twoHearts','ring','broken','spinShower','travel','glow','wobble','slowDim','heartbeat'];
+var bdNoMoments = ['heartBreak','sadDroop','sadSlide','arrow','shrinkHeart'];
+/* a wave of words that fills the sky a little more with each tap; kind is 'no' (begging) or 'yes' (happy) */
+var bdFlood = {kind:null, queue:[], total:0};
+var bdFloodWords = {
+  no: ['Please select Yes ♡','Yes','Just say yes','YES','Yes please 🥺','Yes ♡','Select Yes','Say yes, maya','Only Yes','Yes, kuchuri'],
+  yes: ['Yes 😘','YES 🫶🏻','Forever ♡','Mine','Always yes','Us ♡','Sadhai','My kuchuri','Yes, yes, yes','Only you']
+};
+function bdFloodWave(kind, share){
+  var field = $('bdYesField');
+  if(bdFlood.kind !== kind || !field.querySelector('.bd-flood')){
+    Array.prototype.forEach.call(field.children, function(w){ w.classList.add('out'); bdAskTimer(function(){ w.remove(); }, 600); });
+    $('bdAskWords').style.transition = 'opacity .6s'; $('bdAskWords').style.opacity = '0';
+    var words = bdFloodWords[kind];
+    var W = field.clientWidth || window.innerWidth, H = field.clientHeight || window.innerHeight, phone = W < 600;
+    var cw = phone ? 150 : 190, rh = phone ? 44 : 52, cols = Math.max(2, Math.floor(W / cw)), rows = Math.max(4, Math.floor(H / rh));
+    cw = W / cols; rh = H / rows; bdFlood = {kind:kind, queue:[], total:0};
+    for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){
+      var txt = words[(r*cols + c + r) % words.length];
+      /* even coverage from the grid, with a loose jitter so a few words brush against each other */
+      bdFlood.queue.push({t:txt, x:c*cw + cw/2 + (Math.random() - .5) * cw * .55, y:r*rh + rh/2 + (Math.random() - .5) * rh * .7,
+        f:(txt.length > 12 ? (phone ? .88 : 1.02) : (phone ? 1.1 : 1.35)) * (.85 + Math.random() * .45), rot:Math.random() * 16 - 8});
+    }
+    var Q = bdFlood.queue;
+    for(var q=Q.length-1;q>0;q--){ var z = (Math.random()*(q+1))|0, tmp = Q[q]; Q[q] = Q[z]; Q[z] = tmp; }
+    bdFlood.total = Q.length;
+  }
+  var want = Math.ceil(bdFlood.total * Math.min(1, share)) - (bdFlood.total - bdFlood.queue.length);
+  for(var i=0;i<want && bdFlood.queue.length;i++){
+    var d = bdFlood.queue.shift(), fw = el('span','bd-yes-word bd-flood bd-flood-' + kind, d.t);
+    fw.style.left = d.x + 'px'; fw.style.top = d.y + 'px'; fw.style.fontSize = d.f + 'rem'; fw.style.rotate = d.rot + 'deg';
+    fw.style.animationDelay = (i * 35) + 'ms'; field.appendChild(fw);
+  }
+}
+function bdSprinkleYes(from){
+  var field = $('bdYesField');
+  /* from the 3rd tap either way, the words become a wave that grows until the screen is full */
+  if(from === 'yes' && bdYesCount >= 3){ bdFloodWave('yes', (bdYesCount - 2) / 8); return; }
+  if(from === 'no' && bdNoClicks >= 3){ bdFloodWave('no', bdNoClicks >= 5 ? 1 : bdNoClicks === 4 ? .65 : .3); return; }
+  if(from === 'yes'){
+    Array.prototype.forEach.call(field.children, function(w){ w.classList.add('out'); bdAskTimer(function(){ w.remove(); }, 600); });
+    var w = el('span','bd-yes-word', Math.random() < .5 ? 'Yes 😘' : 'YES🫶🏻');
+    w.style.left = (3 + Math.random()*92) + '%'; w.style.top = (4 + Math.random()*88) + '%'; w.style.fontSize = (1.4 + Math.random()*2) + 'rem';
+    field.appendChild(w);
+  } else {
+    for(var k=0;k<2;k++){
+      var y = el('span','bd-yes-word','Yes? ♡'); y.style.left = (3 + Math.random()*92) + '%'; y.style.top = (4 + Math.random()*88) + '%';
+      y.style.fontSize = (1 + Math.random()*1.8) + 'rem'; field.appendChild(y);
+    }
+  }
+}
+function bdScaleYes(){
+  var phone = window.matchMedia('(max-width:600px)').matches, cap = phone ? 1.9 : 2.3;
+  var stage = bdStageW || $('bdYesStage').clientWidth || 300, btn = bdBtnW || $('bdYes').offsetWidth || 120;
+  cap = Math.min(cap, Math.max(1.1, (stage - 24) / btn));
+  var progress = (bdYesCount + bdNoClicks*.5) / 10, scale = 1 + Math.min(progress,1) * (cap - 1);
+  $('bdYes').style.setProperty('--bdScale', scale.toFixed(3));
+  $('bdYes').classList.toggle('cap', scale >= cap - .01);
+}
+function bdFillBar(id, count){
+  Array.prototype.forEach.call($(id).children, function(seg,k){ seg.classList.toggle('on', k < count); });
+}
+function bdFinishYes(){
+  bdFx('petalBurst'); bdFx('spinShower'); bdFx('wobble');
+  $('bdAsk').classList.add('frozen');
+  var sm = $('siteMusic'); if(sm){ window.__bdVolOld = sm.volume; sm.volume = Math.max(.08, sm.volume*.35); }
+  var fin = $('bdAskFinale'), stamp = $('bdAskStamp'), text = $('bdFinaleText');
+  $('bdStampDate').textContent = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date());
+  fin.hidden = false; text.textContent = '';
+  var lines = ['Us, only us.'], li = 0;
+  (function typeLine(){
+    if(li >= lines.length) return;
+    var chars = Array.from(lines[li]), ci = 0;
+    (function step(){
+      if(ci >= chars.length){ li++; text.textContent += '\n'; bdAskTimer(typeLine, li === 1 ? 3000 : 200); return; }
+      text.textContent += chars[ci++]; bdAskTimer(step, 46);
+    })();
+  })();
+  bdAskTimer(function(){
+    fin.hidden = true; $('bdAsk').hidden = true; bdAsked = true; bdAskReset(); /* not bdCleanup: that would restart the site music over the video */
+    if(window.__musicPause) window.__musicPause();
+    /* back to the video straight away; if the browser still refuses, show its controls so one tap resumes */
+    var v = $('bdVideo'); v.hidden = false;
+    /* skip the ring-to-promise fade and land on the promise card (bdResumeAt, default 1.7s after the ask) */
+    var resumeAt = Number(bdVal('ResumeAt')) || (Number(bdVal('AskAt') || 12) + 1.7);
+    try{ if(v.duration && resumeAt < v.duration) v.currentTime = resumeAt; }catch(e){}
+    try{ var p = v.play(); if(p && p.catch) p.catch(function(){ v.controls = true; }); }catch(e){ v.controls = true; }
+  }, reduce ? 300 : 3200);
 }
 function bdYesClick(){
+  if(bdLocked || bdYesCount >= 10) return;
+  bdLocked = true; bdAskTimer(function(){ bdLocked = false; }, 800);
   bdYesCount++;
-  $('bdAskSub').textContent = bdYesLines[Math.min(bdYesCount,10) - 1];
-  bdTrackYes(.2); bdSprinkleYes(1, false, 'yes'); bdCheckDone();
+  bdTypeLine(bdYesLines[bdYesCount-1]); bdFx('ripple'); bdFx(bdYesMoments[bdYesCount-1]);
+  $('bdAsk').style.setProperty('--warm', (bdYesCount/10).toFixed(2)); $('bdAsk').classList.remove('cool');
+  bdFillBar('bdAskProgress', bdYesCount); bdSprinkleYes('yes'); bdScaleYes();
+  $('bdBars').classList.add('mode-yes'); $('bdBars').classList.remove('mode-no');
+  if(bdYesCount >= 10) bdFinishYes();
 }
 function bdNoClick(){
+  if(bdLocked || bdNoClicks >= 5) return;
+  bdLocked = true; bdAskTimer(function(){ bdLocked = false; }, 800);
   bdNoClicks++;
-  var lines = [
-    'Please? I am just asking 🥺',
-    'You know this is not the answer, my love ♡',
-    'Try the other button, my love ♡',
-    'Are you seriously thinking no? 🥺',
-    'There is never a no for you, my love ♡'
-  ];
-  $('bdAskSub').textContent = lines[Math.min(bdNoClicks,5) - 1];
-  Array.prototype.forEach.call($('bdAskNoProgress').children, function(h,k){ h.classList.toggle('on', k < bdNoClicks); });
-  $('bdAskArrow').hidden = bdNoClicks !== 4;
-  bdTrackYes(.3); bdSprinkleYes(2, true, 'no');
-  var no = $('bdNo');
-  if(bdNoClicks >= 5){ no.style.display = 'none'; $('bdAskArrow').hidden = true; }
-  else {
-    no.style.transform = 'translate(' + ((Math.random()*24-12)|0) + 'px,' + ((Math.random()*12-6)|0) + 'px) scale(' + (1 - bdNoClicks*.16) + ')';
-    no.style.opacity = String(Math.max(.25, 1 - bdNoClicks*.16));
+  bdTypeLine(bdNoLines[(bdNoClicks-1) % bdNoLines.length]); bdFx(bdNoMoments[Math.min(bdNoClicks,5)-1]);
+  $('bdAsk').classList.add('cool','sway'); bdAskTimer(function(){ $('bdAsk').classList.remove('cool','sway'); }, 900);
+  if(bdNoClicks === 4) $('bdAskArrow').hidden = false;
+  if(bdNoClicks >= 5) $('bdAskArrow').hidden = true;
+  $('bdBars').classList.add('mode-no'); $('bdBars').classList.remove('mode-yes');
+  bdFillBar('bdAskNoProgress', bdNoClicks); bdSprinkleYes('no'); bdScaleYes();
+  if(bdNoClicks >= 5){ var no = $('bdNo'); no.style.transition = 'opacity .8s, transform .8s'; no.style.opacity = '0'; no.style.transform = 'scale(.6)'; bdAskTimer(function(){ no.style.display = 'none'; }, 850); }
+}
+function bdShowAsk(){
+  bdAskReset();
+  var ask = $('bdAsk'); ask.hidden = false; bdLocked = true;
+  var prog = $('bdAskProgress'), noprog = $('bdAskNoProgress'); prog.textContent = ''; noprog.textContent = '';
+  for(var k=0;k<10;k++) prog.appendChild(el('i'));
+  for(var n=0;n<5;n++) noprog.appendChild(el('i'));
+  var phone = window.matchMedia('(max-width:600px)').matches;
+  var words = ['mine','sadhai','us','my kuchuri','forever','maya'];
+  for(var w=0;w<(phone?5:11);w++){
+    var s = el('span','bd-ask-word', words[w % words.length]);
+    s.style.left = (2 + Math.random()*88) + '%'; s.style.top = (5 + Math.random()*85) + '%';
+    s.style.animationDelay = (Math.random()*12) + 's'; s.style.animationDuration = (12 + Math.random()*8) + 's';
+    $('bdAskWords').appendChild(s);
   }
+  for(var p=0;p<(phone?9:20);p++){
+    var q = el('span','bd-ask-petal', p % 3 ? '♥' : '❀');
+    q.style.left = (2 + Math.random()*94) + '%'; q.style.animationDelay = (Math.random()*9) + 's';
+    q.style.animationDuration = (7 + Math.random()*6) + 's'; $('bdAskPetals').appendChild(q);
+  }
+  for(var g=0;g<(phone?5:12);g++){
+    var sp = el('span','bd-ask-sparkle'); sp.style.left = (3 + Math.random()*94) + '%'; sp.style.top = (3 + Math.random()*94) + '%';
+    sp.style.animationDelay = (Math.random()*3) + 's'; $('bdAskSparkles').appendChild(sp);
+  }
+  bdStageW = $('bdYesStage').clientWidth || 300;
+  bdBtnW = $('bdYes').offsetWidth || 120;
+  bdAskMusic(true);
+  bdTypeQuestion();
+}
+var bdQuoteTimer = null;
+function bdQuoteStop(){ if(bdQuoteTimer){ clearTimeout(bdQuoteTimer); bdQuoteTimer = null; } }
+function bdTypeQuote(done){
+  bdQuoteStop();
+  var box = $('bdQuote'), text = bdVal('Quote') || 'Wherever you go, I will go;\nwhere you live, I will live.\nYour circle will be my circle,\nand your God will be my God.\nWherever you die, I will die,\nand there I shall be buried.\nMay God punish me\nif anything but death separates us.';
+  box.textContent = '';
+  if(reduce){ box.textContent = text; if(done) done(); return; }
+  var chars = Array.from(text), i = 0;
+  (function step(){
+    if(i >= chars.length){ bdQuoteTimer = null; if(done) bdQuoteTimer = setTimeout(done, 900); return; }
+    var ch = chars[i++]; box.textContent += ch;
+    bdQuoteTimer = setTimeout(step, ch === '\n' ? 520 : (ch === ',' || ch === ';' ? 200 : 48 + Math.random()*26));
+  })();
 }
 function bdFinishCelebration(){
   closeModal('birthdayModal');
   var c = $('bdCelebrate'), v = $('bdVideo');
-  $('bdBalloons').textContent = ''; c.hidden = false; c.setAttribute('aria-hidden','false');
-  $('bdQuote').textContent = bdVal('Quote') || 'Wherever you go, I will go;\nwhere you live, I will live.\nYour circle will be my circle,\nand your God will be my God.\nWherever you die, I will die,\nand there I shall be buried.\nMay God punish me\nif anything but death separates us.';
+  $('bdBalloons').textContent = ''; c.hidden = false; c.setAttribute('aria-hidden','false'); c.classList.remove('bd-dusk');
+  bdQuoteStop(); $('bdQuote').textContent = ''; bdShowCelebrateClose(false); bdBalloonStop(); bdShowHint('');
+  var oldCandles = $('bdCandles'); if(oldCandles) oldCandles.remove();
   bdRomance();
-  var vp = bdVal('Video');
-  if(!vp){ bdParty(); return; }
+  var vfile = bdVal('VideoFile');
+  if(!vfile){ bdParty(); return; }
   c.classList.add('film'); $('bdCelebrateTitle').hidden = true;
   bdAsked = false; $('bdAsk').hidden = true; $('bdYesField').textContent = '';
   var askAt = Number(bdVal('AskAt') || 12);
   v.ontimeupdate = function(){
-    if(!bdAsked && v.currentTime >= askAt){ bdAsked = true; try{ v.pause(); }catch(e){} bdShowAsk(); }
+    if(!bdAsked && v.currentTime >= askAt){ bdAsked = true; try{ v.pause(); }catch(e){} bdExitFullscreen(); bdShowAsk(); }
   };
-  v.src = vp; v.hidden = false; v.controls = false;
+  v.setAttribute('data-media', vfile); v.src = photoUrl(vfile);
+  if(window.__mediaLoad) window.__mediaLoad(v, vfile);
+  v.hidden = false; v.controls = false;
   if(window.__musicPause) window.__musicPause();
-  function done(){ c.classList.remove('film'); v.hidden = true; v.removeAttribute('src'); bdParty(); }
+  function done(){ bdExitFullscreen(); c.classList.remove('film'); v.hidden = true; v.removeAttribute('src'); bdVideoHint(''); bdParty(); }
   v.onended = done; v.onerror = done;
   try{ var p = v.play(); if(p && p.catch) p.catch(function(){ v.controls = true; }); }catch(e){ v.controls = true; }
 }
+/* video taps: one tap = play/pause, two quick taps = full screen (works on touch, where dblclick is unreliable) */
+function bdExitFullscreen(){
+  var v = $('bdVideo');
+  try{
+    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+    else if(document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+    if(v && v.webkitDisplayingFullscreen && v.webkitExitFullscreen) v.webkitExitFullscreen();
+  }catch(e){}
+}
+function bdToggleFullscreen(){
+  var v = $('bdVideo');
+  if(document.fullscreenElement || document.webkitFullscreenElement || v.webkitDisplayingFullscreen){ bdExitFullscreen(); return; }
+  try{
+    if(v.requestFullscreen) v.requestFullscreen();
+    else if(v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+    else if(v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  }catch(e){}
+}
+function bdVideoHint(t){
+  var h = $('bdVideoHint');
+  if(!h){ h = el('p','bd-video-hint'); h.id = 'bdVideoHint'; $('bdCelebrate').appendChild(h); }
+  h.textContent = t || ''; h.hidden = !t;
+  h.classList.remove('fade'); void h.offsetWidth; if(t) h.classList.add('fade');
+}
+function bdVideoFlash(playing){
+  var f = $('bdVideoFlash');
+  if(!f){ f = el('span','bd-video-flash'); f.id = 'bdVideoFlash'; $('bdCelebrate').appendChild(f); }
+  f.textContent = playing ? '▶' : '❚❚';
+  f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+}
+(function(){
+  var v = $('bdVideo'), lastTap = 0, tapTimer = null;
+  v.addEventListener('click', function(e){
+    e.stopPropagation();
+    var now = Date.now();
+    if(now - lastTap < 320){ clearTimeout(tapTimer); tapTimer = null; lastTap = 0; bdToggleFullscreen(); return; }
+    lastTap = now;
+    tapTimer = setTimeout(function(){
+      tapTimer = null;
+      if(!$('bdAsk').hidden || v.controls) return; /* the question owns the pause; native controls handle their own taps */
+      if(v.paused){ var p = v.play(); if(p && p.catch) p.catch(function(){}); bdVideoFlash(true); }
+      else { v.pause(); bdVideoFlash(false); }
+    }, 320);
+  });
+  v.addEventListener('dblclick', function(e){ e.preventDefault(); e.stopPropagation(); });
+})();
 function openBirthday(l, env){
   if(isSealed(l, Date.now())){ toast('Sealed until ' + fmtLong.format(l.unlockAt) + '.'); return; }
   bdCleanup(); bdLetter = l; bdSlide = 0;
@@ -343,19 +901,21 @@ function openBirthday(l, env){
   bdShow('bdFinal', false); bdShow('bdReplay', false); $('bdBody').textContent = '';
   if(env && env.animate && !reduce) env.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-25deg)'}], {duration:600, easing:'ease-in-out'});
   if(window.__musicSpecial) window.__musicSpecial(bdVal('Track'));
+  /* the video is big and, on the published site, encrypted: start fetching it while she reads */
+  if(window.__mediaPrefetch && bdVal('VideoFile')) window.__mediaPrefetch(bdVal('VideoFile'));
   if(!$('birthdayModal').classList.contains('open')) openModal('birthdayModal','bdClose', bdCleanup);
-  setTimeout(function(){ $('bdPaper').classList.add('opened'); bdType(); }, reduce ? 0 : 650);
+  setTimeout(function(){ $('bdPaper').classList.add('opened'); bdType(); }, reduce ? 0 : 1100);
 }
 $('bdClose').addEventListener('click', function(){ closeModal('birthdayModal'); });
 $('bdSkip').addEventListener('click', bdSkip);
 $('bdBack').addEventListener('click', bdBack);
 $('bdReplay').addEventListener('click', function(){
-  bdAudios.forEach(function(a){ try{ a.pause(); }catch(e){} }); bdAudios = [];
+  bdAudios.forEach(function(a){ a._stopped = true; try{ a.pause(); }catch(e){} }); bdAudios = [];
   bdShow('bdFinal', false); bdShow('bdReplay', false); bdSlide = 0; bdStageSlide(0, true);
 });
 var bdSwipeX = null;
 $('bdStage').addEventListener('pointerdown', function(e){
-  if(bdScratchActive || $('bdStage .bd-scratch')) return;
+  if(bdScratchActive || $('bdStage').querySelector('.bd-scratch,.bd-chase,.bd-load')) return;
   bdSwipeX = e.clientX;
 });
 function bdSwipeEnd(e){
@@ -367,6 +927,5 @@ function bdSwipeEnd(e){
 }
 window.addEventListener('pointerup', bdSwipeEnd);
 window.addEventListener('pointercancel', function(){ bdSwipeX = null; });
-$('bdCelebrate').addEventListener('click', bdReturnToLetters);
 $('bdYes').addEventListener('click', bdYesClick);
 $('bdNo').addEventListener('click', bdNoClick);

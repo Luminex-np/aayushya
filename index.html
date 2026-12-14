@@ -286,15 +286,15 @@
 </div>
 
 <div class="modal birthday-modal" id="birthdayModal" role="dialog" aria-modal="true" aria-label="A birthday letter">
+  <div class="bd-scroll-petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <article class="paper birthday-paper" id="bdPaper">
-    <span class="bd-scroll-rod top" aria-hidden="true"></span>
+    <span class="bd-scroll-rod top"><button class="bd-rod-close" id="bdClose" type="button" aria-label="Close the letter">Close</button></span>
     <div class="bd-inner glass">
-      <button class="btn ghost small x" id="bdClose" type="button">Close</button>
       <div class="bd-orn" aria-hidden="true">A<span>♡</span>S</div>
-      <h2 class="bd-title">To my kuchuri,<br>happy 26th birthday <span>❤️</span></h2>
-      <span class="bd-lovesign">— your boo ❤️</span>
+      <h2 class="bd-title">To my kuchuri,<br>happy 26th birthday <span>♡</span></h2>
+      <span class="bd-lovesign">— your boo</span>
       <div class="bd-rule" aria-hidden="true"><span>❧</span></div>
-      <div class="bd-seal" id="bdSeal" aria-hidden="true">A<span>♡</span>S</div>
+      <div class="bd-seal" id="bdSeal" aria-hidden="true">♡</div>
       <div class="bd-view" id="bdLetterView">
         <div class="bd-body" id="bdBody"></div>
         <button class="bd-skip" id="bdSkip" type="button">Skip the writing ♡</button>
@@ -320,28 +320,42 @@
   <div class="bd-balloons" id="bdBalloons"></div>
   <div class="bd-petals" id="bdPetals" aria-hidden="true"></div>
   <div class="bd-celebrate-scene" id="bdScene">
-    <div class="bd-c-monogram">A<span>♡</span>S</div>
-    <p class="bd-celebrate-title" id="bdCelebrateTitle">Happy birthday my love ❤️</p>
+    <div class="bd-c-monogram">♡</div>
+    <p class="bd-celebrate-title" id="bdCelebrateTitle">Happy birthday my love <span class="bd-c-heart" aria-hidden="true">♡</span></p>
     <p class="bd-c-sub">To my kuchuri — today, tomorrow, always ♡</p>
     <p class="bd-c-quote" id="bdQuote"></p>
     <span class="bd-c-num">26</span>
-    <div class="bd-c-photos" id="bdPhotos"></div>
   </div>
   <video class="bd-video" id="bdVideo" playsinline hidden></video>
 </div>
 
 <div class="bd-ask" id="bdAsk" hidden role="dialog" aria-modal="true" aria-label="A question for you">
+  <audio id="bdAskLoop" loop preload="none"></audio>
+  <div class="bd-ask-bg" aria-hidden="true"></div>
+  <div class="bd-ask-words" id="bdAskWords" aria-hidden="true"></div>
   <div class="bd-ask-petals" id="bdAskPetals" aria-hidden="true"></div>
+  <div class="bd-ask-sparkles" id="bdAskSparkles" aria-hidden="true"></div>
   <div class="bd-yes-field" id="bdYesField" aria-hidden="true"></div>
+  <div class="bd-ask-fx" id="bdAskFx" aria-hidden="true"></div>
   <div class="bd-ask-inner">
-    <div class="bd-ask-seal" aria-hidden="true">A<span>♡</span>S</div>
-    <p class="bd-ask-q" id="bdAskQ">Be mine, in this life and every one after? ♡</p>
-    <p class="bd-ask-sub" id="bdAskSub">There is only one right answer, my love ♡</p>
-    <div class="bd-ask-buttons"><button class="bd-yes" id="bdYes" type="button">Yes ♡</button><span class="bd-ask-arrow" id="bdAskArrow" hidden aria-hidden="true">←</span><button class="bd-no" id="bdNo" type="button">No 😜</button></div>
-    <div class="bd-ask-progress" id="bdAskProgress" aria-hidden="true"></div>
-    <div class="bd-ask-progress no" id="bdAskNoProgress" aria-hidden="true"></div>
-    <p class="bd-ask-count" id="bdAskCount"></p>
+    <div class="bd-ask-row bd-seal-row"><div class="bd-ask-seal" id="bdAskSeal">♡</div></div>
+    <div class="bd-ask-row bd-q-row"><p class="bd-ask-q" id="bdAskQ"></p></div>
+    <div class="bd-ask-row bd-line-row"><p class="bd-ask-sub" id="bdAskSub"></p></div>
+    <div class="bd-ask-row bd-bars-row" id="bdBars">
+      <div class="bd-bar bar-yes" id="bdAskProgress" aria-hidden="true"></div>
+      <div class="bd-bar bar-no" id="bdAskNoProgress" aria-hidden="true"></div>
+    </div>
+    <div class="bd-ask-row bd-stage-row">
+      <div class="bd-yes-stage" id="bdYesStage">
+        <span class="bd-yes-ripple" id="bdYesRipple" aria-hidden="true"></span>
+        <button class="bd-yes" id="bdYes" type="button">Yes ♡</button>
+        <span class="bd-ask-arrow" id="bdAskArrow" hidden aria-hidden="true">←</span>
+        <span class="bd-ask-hint" id="bdAskHint" hidden aria-hidden="true">yes is right here ♡</span>
+        <button class="bd-no" id="bdNo" type="button">No</button>
+      </div>
+    </div>
   </div>
+  <div class="bd-ask-finale" id="bdAskFinale" hidden aria-hidden="true"><div class="bd-ask-stamp" id="bdAskStamp"><b>A♡S</b><span id="bdStampDate"></span></div><p class="bd-finale-text" id="bdFinaleText"></p></div>
 </div>
 
 <div class="modal" id="loveLetterModal" role="dialog" aria-modal="true" aria-label="A letter from us">
