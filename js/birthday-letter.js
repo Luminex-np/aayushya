@@ -236,39 +236,60 @@ function bdParty(){
 }
 function bdShowAsk(){
   bdYesCount = 0; bdNoIdx = 0;
-  $('bdAskQ').textContent = bdVal('AskQuestion') || 'Will you be with me forever?';
+  $('bdAskQ').textContent = bdVal('AskQuestion') || 'Be mine, in this life and every one after? ♡';
   $('bdAskSub').textContent = 'There is only one right answer, my love ♡';
   $('bdAskCount').textContent = ''; $('bdYes').style.transform = 'scale(1)';
-  $('bdNo').style.transform = ''; $('bdNo').style.opacity = '1';
-  $('bdYesField').textContent = ''; $('bdAsk').hidden = false;
+  $('bdNo').style.transform = ''; $('bdNo').style.opacity = '1'; $('bdNo').style.display = '';
+  $('bdYesField').textContent = ''; $('bdForeverFlash').hidden = true;
+  var prog = $('bdAskProgress'), petals = $('bdAskPetals'); prog.textContent = ''; petals.textContent = '';
+  for(var k=0;k<10;k++) prog.appendChild(el('i','','♥'));
+  for(var p=0;p<16;p++){
+    var s = el('span','bd-ask-petal', p % 3 ? '♥' : '❀');
+    s.style.left = (3 + Math.random()*94) + '%';
+    s.style.animationDelay = (Math.random()*8) + 's';
+    s.style.animationDuration = (8 + Math.random()*4) + 's';
+    petals.appendChild(s);
+  }
+  $('bdAsk').hidden = false;
+}
+function bdSprinkleYes(n, big){
+  for(var k=0;k<n;k++){
+    var w = el('span','bd-yes-word', bdYesCount < 5 ? 'Yes? ♡' : 'YES ♡');
+    w.style.left = (3 + Math.random()*92) + '%'; w.style.top = (4 + Math.random()*88) + '%';
+    w.style.fontSize = (big ? 1.6 + Math.random()*2.6 : 1 + Math.random()*2.2) + 'rem';
+    w.style.animationDelay = (Math.random()*.4) + 's';
+    $('bdYesField').appendChild(w);
+  }
+}
+function bdTrackYes(grow){
+  $('bdYes').style.transform = 'scale(' + (1 + Math.min(bdYesCount,10)*grow) + ')';
+  $('bdAskCount').textContent = bdYesCount + ' / 10';
+  Array.prototype.forEach.call($('bdAskProgress').children, function(h,k){ h.classList.toggle('on', k < bdYesCount); });
+}
+function bdCheckDone(){
+  if(bdYesCount < 10) return;
+  bdSprinkleYes(44, true); $('bdForeverFlash').hidden = false;
+  setTimeout(function(){
+    $('bdForeverFlash').hidden = true;
+    $('bdAsk').hidden = true; $('bdYesField').textContent = ''; bdAsked = true;
+    var v = $('bdVideo'); try{ var p = v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+  }, reduce ? 200 : 1600);
 }
 function bdYesClick(){
-  bdYesCount++;
-  $('bdYes').style.transform = 'scale(' + (1 + Math.min(bdYesCount,10)*.16) + ')';
-  $('bdAskCount').textContent = bdYesCount + ' / 10';
-  function sprinkle(n){
-    for(var k=0;k<n;k++){
-      var w = el('span','bd-yes-word','Yes ♡');
-      w.style.left = (4 + Math.random()*88) + '%'; w.style.top = (6 + Math.random()*84) + '%';
-      w.style.fontSize = (1 + Math.random()*2.2) + 'rem'; w.style.animationDelay = (Math.random()*.4) + 's';
-      $('bdYesField').appendChild(w);
-    }
-  }
-  sprinkle(1);
-  if(bdYesCount >= 10){
-    sprinkle(26);
-    setTimeout(function(){
-      $('bdAsk').hidden = true; $('bdYesField').textContent = ''; bdAsked = true;
-      var v = $('bdVideo'); try{ var p = v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
-    }, reduce ? 200 : 1500);
-  }
+  bdYesCount++; bdTrackYes(.2); bdSprinkleYes(1, false); bdCheckDone();
 }
 function bdNoClick(){
+  bdYesCount++; bdNoIdx++;
   var lines = ['Please? I am just asking 🥺','Try the other button, my love ♡','No is not allowed 😜','The Yes button is waiting for you ♡'];
-  $('bdAskSub').textContent = lines[bdNoIdx++ % lines.length];
+  $('bdAskSub').textContent = lines[(bdNoIdx-1) % lines.length];
+  bdTrackYes(.3); bdSprinkleYes(2, true);
   var no = $('bdNo');
-  no.style.transform = 'translate(' + ((Math.random()*30-15)|0) + 'px,' + ((Math.random()*16-8)|0) + 'px) scale(.85)';
-  no.style.opacity = String(Math.max(.35, 1 - bdNoIdx*.12));
+  if(bdNoIdx >= 5){ no.style.display = 'none'; }
+  else {
+    no.style.transform = 'translate(' + ((Math.random()*24-12)|0) + 'px,' + ((Math.random()*12-6)|0) + 'px) scale(' + (1 - bdNoIdx*.16) + ')';
+    no.style.opacity = String(Math.max(.25, 1 - bdNoIdx*.16));
+  }
+  bdCheckDone();
 }
 function bdFinishCelebration(){
   closeModal('birthdayModal');
