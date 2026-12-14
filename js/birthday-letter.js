@@ -2,7 +2,7 @@
 /* ================= Birthday letter: slow writing, gift box, scratch reveals, audio ================= */
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
 var bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false, bdIgnoreTapUntil = 0, bdDrumAudio = null;
-var bdAsked = false, bdYesCount = 0, bdNoIdx = 0;
+var bdAsked = false, bdYesCount = 0, bdNoClicks = 0;
 function bdVal(name){
   return String((bdLetter && bdLetter['bd' + name]) || (S.cfg && S.cfg['birthday' + name]) || '').trim();
 }
@@ -235,14 +235,17 @@ function bdParty(){
   bdCelebrateTimer = setTimeout(bdReturnToLetters, 11000);
 }
 function bdShowAsk(){
-  bdYesCount = 0; bdNoIdx = 0;
+  bdYesCount = 0; bdNoClicks = 0;
   $('bdAskQ').textContent = bdVal('AskQuestion') || 'Be mine, in this life and every one after? ♡';
   $('bdAskSub').textContent = 'There is only one right answer, my love ♡';
   $('bdAskCount').textContent = ''; $('bdYes').style.transform = 'scale(1)';
   $('bdNo').style.transform = ''; $('bdNo').style.opacity = '1'; $('bdNo').style.display = '';
-  $('bdYesField').textContent = ''; $('bdForeverFlash').hidden = true;
-  var prog = $('bdAskProgress'), petals = $('bdAskPetals'); prog.textContent = ''; petals.textContent = '';
+  $('bdAskArrow').hidden = true;
+  $('bdYesField').textContent = '';
+  var prog = $('bdAskProgress'), noprog = $('bdAskNoProgress'), petals = $('bdAskPetals');
+  prog.textContent = ''; noprog.textContent = ''; petals.textContent = '';
   for(var k=0;k<10;k++) prog.appendChild(el('i','','♥'));
+  for(var n=0;n<5;n++) noprog.appendChild(el('i','','♥'));
   for(var p=0;p<16;p++){
     var s = el('span','bd-ask-petal', p % 3 ? '♥' : '❀');
     s.style.left = (3 + Math.random()*94) + '%';
@@ -262,15 +265,14 @@ function bdSprinkleYes(n, big){
   }
 }
 function bdTrackYes(grow){
-  $('bdYes').style.transform = 'scale(' + (1 + Math.min(bdYesCount,10)*grow) + ')';
+  $('bdYes').style.transform = 'scale(' + (1 + Math.min(bdYesCount,10)*grow + bdNoClicks*.12) + ')';
   $('bdAskCount').textContent = bdYesCount + ' / 10';
   Array.prototype.forEach.call($('bdAskProgress').children, function(h,k){ h.classList.toggle('on', k < bdYesCount); });
 }
 function bdCheckDone(){
   if(bdYesCount < 10) return;
-  bdSprinkleYes(44, true); $('bdForeverFlash').hidden = false;
+  bdSprinkleYes(44, true);
   setTimeout(function(){
-    $('bdForeverFlash').hidden = true;
     $('bdAsk').hidden = true; $('bdYesField').textContent = ''; bdAsked = true;
     var v = $('bdVideo'); try{ var p = v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
   }, reduce ? 200 : 1600);
@@ -279,17 +281,24 @@ function bdYesClick(){
   bdYesCount++; bdTrackYes(.2); bdSprinkleYes(1, false); bdCheckDone();
 }
 function bdNoClick(){
-  bdYesCount++; bdNoIdx++;
-  var lines = ['Please? I am just asking 🥺','Try the other button, my love ♡','No is not allowed 😜','The Yes button is waiting for you ♡'];
-  $('bdAskSub').textContent = lines[(bdNoIdx-1) % lines.length];
+  bdNoClicks++;
+  var lines = [
+    'Please? I am just asking 🥺',
+    'You know this is not the answer, my love ♡',
+    'Try the other button, my love ♡',
+    'Are you seriously thinking no? 🥺',
+    'There is never a no for you, my love ♡'
+  ];
+  $('bdAskSub').textContent = lines[Math.min(bdNoClicks,5) - 1];
+  Array.prototype.forEach.call($('bdAskNoProgress').children, function(h,k){ h.classList.toggle('on', k < bdNoClicks); });
+  $('bdAskArrow').hidden = bdNoClicks !== 4;
   bdTrackYes(.3); bdSprinkleYes(2, true);
   var no = $('bdNo');
-  if(bdNoIdx >= 5){ no.style.display = 'none'; }
+  if(bdNoClicks >= 5){ no.style.display = 'none'; $('bdAskArrow').hidden = true; }
   else {
-    no.style.transform = 'translate(' + ((Math.random()*24-12)|0) + 'px,' + ((Math.random()*12-6)|0) + 'px) scale(' + (1 - bdNoIdx*.16) + ')';
-    no.style.opacity = String(Math.max(.25, 1 - bdNoIdx*.16));
+    no.style.transform = 'translate(' + ((Math.random()*24-12)|0) + 'px,' + ((Math.random()*12-6)|0) + 'px) scale(' + (1 - bdNoClicks*.16) + ')';
+    no.style.opacity = String(Math.max(.25, 1 - bdNoClicks*.16));
   }
-  bdCheckDone();
 }
 function bdFinishCelebration(){
   closeModal('birthdayModal');
