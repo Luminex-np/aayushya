@@ -1162,3 +1162,12 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 .bd-slide-count i{width:7px;height:7px;rotate:45deg;background:rgba(155,42,32,.22)}
 .bd-slide-count i.on{background:#b0281d;box-shadow:0 0 6px rgba(200,50,50,.5)}
 @media (max-width:859px){.skip{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;right:6px}}
+/* chase: tries badge centred above the caption so they never overlap; knot heart draws fully */
+.bd-chase-hud{right:auto;left:50%;translate:-50% 0;top:10px}
+.bd-chase-say{top:44px}
+.bd-load-knot path{stroke-dasharray:100;stroke-dashoffset:100}
+/* typewriter caret: thicker and visible on the last card and the gift captions */
+#bdStage .bd-better-text.typing::after,#bdStage .bd-slide-cap.typing::after{content:"";display:inline-block;width:2.5px;height:1.1em;margin-left:3px;vertical-align:-.18em;border-radius:1px;background:#b0281d;box-shadow:0 0 6px rgba(176,40,29,.55);animation:bdcaret .8s steps(1) infinite}
+/* wish line fades up after the candles go out */
+.bd-c-hint.bd-hint-in{animation:bdhintin 1.4s ease both}
+@keyframes bdhintin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

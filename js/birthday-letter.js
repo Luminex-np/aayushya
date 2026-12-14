@@ -183,6 +183,18 @@ var bdGiftTimers = [], bdRun = 0;
 function bdLater(fn, ms){ bdGiftTimers.push(setTimeout(fn, ms)); }
 /* short synthesized effects: 'error' = two descending beeps, 'yay' = rising chime */
 var bdSfxCtx = null;
+/* unlock sound on the first tap: Safari/iOS keep Web Audio silent unless it starts inside a tap */
+(function(){
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){} /* iOS 17+: play even with the silent switch on */
+  function unlock(){
+    var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    try{ bdSfxCtx = bdSfxCtx || new AC(); }catch(e){ return; }
+    if(bdSfxCtx.state === 'suspended' && bdSfxCtx.resume) bdSfxCtx.resume();
+    try{ var b = bdSfxCtx.createBuffer(1, 1, 22050), s = bdSfxCtx.createBufferSource(); s.buffer = b; s.connect(bdSfxCtx.destination); s.start(0); }catch(e){}
+    if(bdSfxCtx.state === 'running'){ ['pointerdown','touchend','keydown'].forEach(function(ev){ document.removeEventListener(ev, unlock, true); }); }
+  }
+  ['pointerdown','touchend','keydown'].forEach(function(ev){ document.addEventListener(ev, unlock, true); });
+})();
 function bdSfx(kind){
   var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
   try{ bdSfxCtx = bdSfxCtx || new AC(); }catch(e){ return; }
@@ -258,8 +270,8 @@ function bdLoader(host){
     win:function(t, cb){
       w.classList.remove('fail'); w.classList.add('win'); beat.textContent = '❀'; bdTypeInto(msg, t, cb);
       /* the red thread ties itself into a heart between the two moons */
-      var knot = document.createElementNS('http://www.w3.org/2000/svg','svg'); knot.setAttribute('class','bd-load-knot'); knot.setAttribute('viewBox','0 0 46 42');
-      knot.innerHTML = '<path d="M2 36 C10 36 14 33 23 38 C14 30 4 22 6 13 C8 4 19 3 23 13 C27 3 38 4 40 13 C42 22 32 30 23 38 C32 33 36 36 44 36"/>';
+      var knot = document.createElementNS('http://www.w3.org/2000/svg','svg'); knot.setAttribute('class','bd-load-knot'); knot.setAttribute('viewBox','0 0 46 42'); knot.setAttribute('overflow','visible');
+      knot.innerHTML = '<path pathLength="100" d="M2 36 C10 36 14 33 23 38 C14 30 4 22 6 13 C8 4 19 3 23 13 C27 3 38 4 40 13 C42 22 32 30 23 38 C32 33 36 36 44 36"/>';
       track.appendChild(knot);
       if(reduce) return;
       for(var k=0;k<14;k++){
@@ -303,7 +315,7 @@ function bdPrank(btn){
             L.say('99%… almost thereee', function(){
               L.to(99, 3);
               bdLater(function(){
-                L.fail('Gift unpacking failed 💔 Nothing I found came close to being as cute as you. Try again next year 😉');
+                bdSfx('error'); L.fail('Gift unpacking failed 💔 Nothing I found came close to being as cute as you. Try again next year 😉');
                 bdPlayFile(bdVal('Prank'), function(){
                   if(run !== bdRun) return;
                   bdLater(function(){
@@ -382,7 +394,11 @@ function bdRenderSlide(i){
     var card = el('div','bd-better-card'); card.appendChild(el('p','bd-better','Better luck next year 😜'));
     card.appendChild(el('p','bd-better-text')); st.appendChild(card);
   }
-  else if(s.id) st.appendChild(frame(s.id, '4/3', s.cap));
+  else if(s.id){ /* tap the photo to see it full screen; arrows move between the gift photos */
+    var gifts = bdSlides().slice(0, i + 1).filter(function(x){ return x.id && !x.better; }), gi = 0; /* only gifts she has opened, no spoilers */
+    gifts.forEach(function(x, k){ if(x.id === s.id) gi = k; });
+    st.appendChild(makeZoomable(frame(s.id, '4/3', s.cap), gifts.map(function(x){ return {id:x.id, caption:x.text || x.cap || ''}; }), gi));
+  }
   else {
     var ph = el('div','bd-ph'), art = el('div','bd-ph-art');
     art.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-' + (i === 1 ? 'moon' : 'heart') + '"/></svg>';
@@ -401,7 +417,7 @@ function bdStageSlide(i, scratch){
   if(scratch){
     bdScratch($('bdStage'), bdSlides()[i].clue, function(){
       bdStopDrum();
-      var capEl = $('bdStage').querySelector('.bd-slide-cap'); if(capEl) bdTypeInto(capEl, bdSlides()[i].text, null, true);
+      var capEl = $('bdStage').querySelector('.bd-slide-cap'); if(capEl){ capEl.classList.add('typing'); bdTypeInto(capEl, bdSlides()[i].text, function(){ capEl.classList.remove('typing'); }, true); }
       if(bdSlides()[i].better){
         /* the tease types itself out line by line after the reveal, then the celebration begins */
         var bst = $('bdStage'), bt = bst.querySelector('.bd-better-text'), stamp = bst.querySelector('.bd-better');
@@ -549,8 +565,9 @@ function bdWish(){
     cake.removeEventListener('click', blow); num.removeEventListener('click', blow);
     bdSfx('blow'); cake.className = 'bd-candles out'; num.classList.remove('wish');
     setTimeout(function(){ bdSfx('bless'); bdConfetti(); }, 500);
-    bdShowHint('Your wish is safe with me. I will spend my life making it come true ♡');
-    setTimeout(function(){ bdShowCelebrateClose(true); }, 1800);
+    bdShowHint(''); /* let the smoke clear first, then the promise fades in */
+    setTimeout(function(){ bdShowHint('Your wish is safe with me. I will spend my life making it come true ♡'); var h = $('bdCHint'); if(h){ h.classList.remove('bd-hint-in'); void h.offsetWidth; h.classList.add('bd-hint-in'); } }, 1700);
+    setTimeout(function(){ bdShowCelebrateClose(true); }, 3400);
   }
   cake.addEventListener('click', blow); num.addEventListener('click', blow);
 }
@@ -594,6 +611,20 @@ function bdAskReset(){
 }
 /* the question's own music (bdAskAudio), faded in while the video waits, faded out when she leaves */
 var bdAskFade = null;
+/* phones only let audio start from a tap: the popup opens from the video's timer, so warm its player up silently on an earlier tap */
+var bdAskPrimed = false;
+function bdPrimeAsk(){
+  if(bdAskPrimed) return;
+  var a = $('bdAskLoop'), src; try{ src = bdLetter && bdVal('AskAudio'); }catch(e){ return; }
+  if(!a || !src || !a.paused) return;
+  if(a.getAttribute('src') !== src) a.src = src;
+  a.muted = true;
+  var p = a.play();
+  function done(){ try{ a.pause(); a.currentTime = 0; }catch(e){} a.muted = false; }
+  if(p && p.then) p.then(function(){ bdAskPrimed = true; done(); }, function(){ a.muted = false; });
+  else { bdAskPrimed = true; done(); }
+}
+['pointerdown','touchend'].forEach(function(ev){ document.addEventListener(ev, function(){ if(!bdAskPrimed && $('birthdayModal') && $('birthdayModal').classList.contains('open')) bdPrimeAsk(); }, true); });
 function bdAskMusic(on){
   var a = $('bdAskLoop'), src = bdVal('AskAudio'); if(!a) return;
   clearInterval(bdAskFade); bdAskFade = null;
