@@ -2,6 +2,7 @@
 /* ================= Birthday letter: slow writing, gift box, scratch reveals, audio ================= */
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
 var bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false, bdIgnoreTapUntil = 0, bdDrumAudio = null;
+var bdAsked = false, bdYesCount = 0, bdNoIdx = 0;
 function bdVal(name){
   return String((bdLetter && bdLetter['bd' + name]) || (S.cfg && S.cfg['birthday' + name]) || '').trim();
 }
@@ -190,7 +191,8 @@ function bdReturnToLetters(){
   var c = $('bdCelebrate'), v = $('bdVideo');
   c.hidden = true; c.setAttribute('aria-hidden','true'); c.classList.remove('film');
   $('bdCelebrateTitle').hidden = false;
-  try{ v.pause(); }catch(e){} v.hidden = true; v.removeAttribute('src'); v.onended = v.onerror = null;
+  try{ v.pause(); }catch(e){} v.hidden = true; v.removeAttribute('src'); v.onended = v.onerror = v.ontimeupdate = null;
+  $('bdAsk').hidden = true; $('bdYesField').textContent = ''; bdAsked = true;
   $('bdBalloons').textContent = ''; $('bdPetals').textContent = ''; $('bdPhotos').textContent = '';
   if(bdCelebrateTimer){ clearTimeout(bdCelebrateTimer); bdCelebrateTimer = null; }
   if(window.__musicResume) window.__musicResume();
@@ -232,6 +234,42 @@ function bdParty(){
   } else if(window.__musicResume) window.__musicResume();
   bdCelebrateTimer = setTimeout(bdReturnToLetters, 11000);
 }
+function bdShowAsk(){
+  bdYesCount = 0; bdNoIdx = 0;
+  $('bdAskQ').textContent = bdVal('AskQuestion') || 'Will you be with me forever?';
+  $('bdAskSub').textContent = 'There is only one right answer, my love ♡';
+  $('bdAskCount').textContent = ''; $('bdYes').style.transform = 'scale(1)';
+  $('bdNo').style.transform = ''; $('bdNo').style.opacity = '1';
+  $('bdYesField').textContent = ''; $('bdAsk').hidden = false;
+}
+function bdYesClick(){
+  bdYesCount++;
+  $('bdYes').style.transform = 'scale(' + (1 + Math.min(bdYesCount,10)*.16) + ')';
+  $('bdAskCount').textContent = bdYesCount + ' / 10';
+  function sprinkle(n){
+    for(var k=0;k<n;k++){
+      var w = el('span','bd-yes-word','Yes ♡');
+      w.style.left = (4 + Math.random()*88) + '%'; w.style.top = (6 + Math.random()*84) + '%';
+      w.style.fontSize = (1 + Math.random()*2.2) + 'rem'; w.style.animationDelay = (Math.random()*.4) + 's';
+      $('bdYesField').appendChild(w);
+    }
+  }
+  sprinkle(1);
+  if(bdYesCount >= 10){
+    sprinkle(26);
+    setTimeout(function(){
+      $('bdAsk').hidden = true; $('bdYesField').textContent = ''; bdAsked = true;
+      var v = $('bdVideo'); try{ var p = v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+    }, reduce ? 200 : 1500);
+  }
+}
+function bdNoClick(){
+  var lines = ['Please? I am just asking 🥺','Try the other button, my love ♡','No is not allowed 😜','The Yes button is waiting for you ♡'];
+  $('bdAskSub').textContent = lines[bdNoIdx++ % lines.length];
+  var no = $('bdNo');
+  no.style.transform = 'translate(' + ((Math.random()*30-15)|0) + 'px,' + ((Math.random()*16-8)|0) + 'px) scale(.85)';
+  no.style.opacity = String(Math.max(.35, 1 - bdNoIdx*.12));
+}
 function bdFinishCelebration(){
   closeModal('birthdayModal');
   var c = $('bdCelebrate'), v = $('bdVideo');
@@ -241,6 +279,11 @@ function bdFinishCelebration(){
   var vp = bdVal('Video');
   if(!vp){ bdParty(); return; }
   c.classList.add('film'); $('bdCelebrateTitle').hidden = true;
+  bdAsked = false; $('bdAsk').hidden = true; $('bdYesField').textContent = '';
+  var askAt = Number(bdVal('AskAt') || 12);
+  v.ontimeupdate = function(){
+    if(!bdAsked && v.currentTime >= askAt){ bdAsked = true; try{ v.pause(); }catch(e){} bdShowAsk(); }
+  };
   v.src = vp; v.hidden = false; v.controls = false;
   if(window.__musicPause) window.__musicPause();
   function done(){ c.classList.remove('film'); v.hidden = true; v.removeAttribute('src'); bdParty(); }
@@ -280,3 +323,5 @@ function bdSwipeEnd(e){
 window.addEventListener('pointerup', bdSwipeEnd);
 window.addEventListener('pointercancel', function(){ bdSwipeX = null; });
 $('bdCelebrate').addEventListener('click', bdReturnToLetters);
+$('bdYes').addEventListener('click', bdYesClick);
+$('bdNo').addEventListener('click', bdNoClick);
