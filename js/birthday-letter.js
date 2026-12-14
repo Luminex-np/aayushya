@@ -3,6 +3,18 @@
 var bdLetter = null, bdParts = [], bdTyping = false, bdTimer = null, bdPart = 0, bdChar = 0;
 var bdSlide = 0, bdAudios = [], bdHearts = null, bdCelebrateTimer = null, bdScratchActive = false, bdIgnoreTapUntil = 0, bdDrumAudio = null;
 var bdAsked = false, bdYesCount = 0, bdNoClicks = 0;
+var bdYesLines = [
+  'I knew you would say yes, my kuchuri ♡',
+  'Two yeses… and you promise never to cheat me? 😜',
+  'Will you struggle with me too, my love? ♡',
+  'Be mine till death do us apart ♡',
+  'And in every lifetime, again ♡',
+  'Choose me first, no matter what ♡',
+  'Sure you want to be with me? Think more 😘',
+  'Only two more yeses, my love ♡',
+  'Almost there… you are mine now 😘',
+  'There it is — stuck with me forever ♡'
+];
 function bdVal(name){
   return String((bdLetter && bdLetter['bd' + name]) || (S.cfg && S.cfg['birthday' + name]) || '').trim();
 }
@@ -255,9 +267,10 @@ function bdShowAsk(){
   }
   $('bdAsk').hidden = false;
 }
-function bdSprinkleYes(n, big){
+function bdSprinkleYes(n, big, from){
+  var words = from === 'no' ? ['Yes? ♡'] : ['Yes 😘','YES🫶🏻','yes ♡','YES ♡','Yes forever ♡'];
   for(var k=0;k<n;k++){
-    var w = el('span','bd-yes-word', bdYesCount < 5 ? 'Yes? ♡' : 'YES ♡');
+    var w = el('span','bd-yes-word', words[Math.floor(Math.random()*words.length)]);
     w.style.left = (3 + Math.random()*92) + '%'; w.style.top = (4 + Math.random()*88) + '%';
     w.style.fontSize = (big ? 1.6 + Math.random()*2.6 : 1 + Math.random()*2.2) + 'rem';
     w.style.animationDelay = (Math.random()*.4) + 's';
@@ -271,14 +284,16 @@ function bdTrackYes(grow){
 }
 function bdCheckDone(){
   if(bdYesCount < 10) return;
-  bdSprinkleYes(44, true);
+  bdSprinkleYes(44, true, 'yes');
   setTimeout(function(){
     $('bdAsk').hidden = true; $('bdYesField').textContent = ''; bdAsked = true;
     var v = $('bdVideo'); try{ var p = v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
   }, reduce ? 200 : 1600);
 }
 function bdYesClick(){
-  bdYesCount++; bdTrackYes(.2); bdSprinkleYes(1, false); bdCheckDone();
+  bdYesCount++;
+  $('bdAskSub').textContent = bdYesLines[Math.min(bdYesCount,10) - 1];
+  bdTrackYes(.2); bdSprinkleYes(1, false, 'yes'); bdCheckDone();
 }
 function bdNoClick(){
   bdNoClicks++;
@@ -292,7 +307,7 @@ function bdNoClick(){
   $('bdAskSub').textContent = lines[Math.min(bdNoClicks,5) - 1];
   Array.prototype.forEach.call($('bdAskNoProgress').children, function(h,k){ h.classList.toggle('on', k < bdNoClicks); });
   $('bdAskArrow').hidden = bdNoClicks !== 4;
-  bdTrackYes(.3); bdSprinkleYes(2, true);
+  bdTrackYes(.3); bdSprinkleYes(2, true, 'no');
   var no = $('bdNo');
   if(bdNoClicks >= 5){ no.style.display = 'none'; $('bdAskArrow').hidden = true; }
   else {
