@@ -30,9 +30,18 @@
   window.__musicPause = function(){
     if(audio && !audio.paused && !ducked){ ducked = true; audio.pause(); }
   };
+  /* duck: keep the tune playing but very quiet (drum roll on top), then bring it straight back */
+  var duckTimer = null;
+  window.__musicDuck = function(down){
+    if(!audio) return; clearInterval(duckTimer);
+    var target = down ? 0.05 : 0.35;
+    if(down){ audio.volume = target; return; }
+    duckTimer = setInterval(function(){ audio.volume = Math.min(target, audio.volume + 0.06); if(audio.volume >= target) clearInterval(duckTimer); }, 40);
+  };
   window.__musicResume = function(){
     if(!ducked) return;
     ducked = false;
+    if(audio){ clearInterval(duckTimer); audio.volume = 0.35; }
     if(audio && on){ try{ var p = audio.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
   };
   window.__musicSpecial = function(path){

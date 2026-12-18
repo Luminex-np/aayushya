@@ -1171,3 +1171,79 @@ html.js .reveal.in{opacity:1;transform:none;filter:none}
 /* wish line fades up after the candles go out */
 .bd-c-hint.bd-hint-in{animation:bdhintin 1.4s ease both}
 @keyframes bdhintin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* slide 3: skirt + sweater set, two polaroids side by side */
+#bdStage .bd-set{flex:1 1 0;min-height:0;display:flex;gap:14px;justify-content:center;align-items:stretch;width:100%}
+#bdStage .bd-set .frame{flex:1 1 0;min-width:0;max-width:50%}
+#bdStage .bd-set .frame:first-child{rotate:-3deg}
+#bdStage .bd-set .frame:last-child{rotate:2.5deg;margin-top:14px}
+/* handwritten label on each polaroid of the skirt + sweater set */
+#bdStage .bd-set .frame{display:flex;flex-direction:column;padding-bottom:6px}
+#bdStage .bd-set .frame img{flex:1 1 0;min-height:0}
+#bdStage .bd-pol-label{display:block;flex:none;padding-top:5px;text-align:center;font-family:var(--display);font-style:italic;font-size:clamp(.82rem,2.6vw,1rem);color:#7a2a1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* typing caret for gift stories in the photo viewer */
+#phCap.typing::after{content:"";display:inline-block;width:3px;height:1.1em;margin-left:4px;vertical-align:-.18em;border-radius:1px;background:#ff5a6e;box-shadow:0 0 8px rgba(255,90,110,.8);animation:bdcaret .8s steps(1) infinite}
+/* back / forward arrows on the gift slides, shown once every gift is open */
+#bdStage .bd-slide-nav{display:flex;justify-content:center;gap:18px;margin-top:6px;flex:none}
+#bdStage .bd-nav-btn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(176,40,29,.45);background:#fffaf0;color:#9b2a20;font-size:1.5rem;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px -6px rgba(90,30,15,.5);transition:transform .2s,opacity .2s}
+#bdStage .bd-nav-btn:hover:not(:disabled){transform:scale(1.08)}
+#bdStage .bd-nav-btn:disabled{opacity:.3;cursor:default}
+/* the longer tease on the last card: slightly smaller text so all 7 lines fit, scroll as a fallback */
+#bdStage .bd-better-text{font-size:clamp(1rem,3.3vw,1.2rem);line-height:1.42;min-height:0}
+#bdStage:has(.bd-better-card){overflow-y:auto}
+/* 'stay a little longer?' card and the replay-video corner button on the celebration */
+.bd-stay{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(20,8,10,.55);animation:bdfade .4s ease both}
+.bd-stay[hidden]{display:none}
+.bd-stay-card{width:min(88vw,360px);padding:26px 24px 22px;border-radius:14px;text-align:center;background:linear-gradient(160deg,#fff8ee,#fbe6dc);border:1px solid rgba(201,164,92,.6);box-shadow:0 24px 60px -20px rgba(0,0,0,.6);animation:bdsaypop .45s cubic-bezier(.3,1.6,.5,1) both}
+.bd-stay-q{margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-size:1.6rem;color:#7a1f1a}
+.bd-stay-sub{margin:6px 0 18px;font-family:var(--display);font-style:italic;font-size:1.1rem;color:#3a1d14}
+.bd-stay-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.bd-stay-yes{background:#b0281d;color:#fdeccf;border-color:#b0281d}
+.bd-stay-go{color:#7a1f1a;border-color:rgba(122,31,26,.4)}
+.bd-video-again{position:absolute;z-index:25;left:14px;top:calc(14px + env(safe-area-inset-top,0px));padding:7px 14px;border-radius:999px;border:1px solid rgba(232,194,122,.7);background:rgba(30,12,12,.55);color:#fbe3b4;font-family:var(--display);font-style:italic;font-size:.95rem;cursor:pointer;animation:bdfade .8s ease both}
+.bd-video-again[hidden]{display:none}
+.bd-video-again:hover{background:rgba(60,20,20,.7)}
+.bd-video-x{left:auto;right:14px}
+#bdStage .bd-slide-nav{align-items:center}
+#bdStage .bd-celeb-go{padding:8px 18px;font-size:.95rem;background:#b0281d;color:#fdeccf;border-color:#b0281d}
+/* midnight countdown */
+.bd-count{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;
+  background:radial-gradient(ellipse at center,rgba(70,14,32,.97),rgba(12,4,10,.99));color:#fbe9ee;opacity:0;transition:opacity .5s ease}
+.bd-count.in{opacity:1}
+.bd-count-pre{margin:0;font-size:clamp(16px,4.5vw,22px);letter-spacing:.04em;opacity:.85;font-style:italic}
+.bd-count-n{font-family:var(--display);font-size:clamp(96px,30vw,220px);line-height:1;font-weight:600;color:#ffd7e2;text-shadow:0 0 28px rgba(255,120,160,.75),0 0 70px rgba(255,80,130,.45)}
+.bd-count-n.done{font-size:clamp(40px,11vw,84px);font-family:var(--display);font-style:italic;font-weight:500}
+.bd-count-n.pop{animation:bdcpop .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes bdcpop{0%{transform:scale(1.6);opacity:0}35%{opacity:1}100%{transform:scale(1);opacity:1}}
+.bd-count-go{font-size:18px;padding:14px 26px;border-radius:999px;background:linear-gradient(135deg,#e0446f,#b81d4c);color:#fff;border:0;
+  box-shadow:0 0 0 0 rgba(255,110,150,.6);animation:bdcglow 1.6s ease-in-out infinite}
+@keyframes bdcglow{0%,100%{box-shadow:0 0 0 0 rgba(255,110,150,.55)}50%{box-shadow:0 0 0 14px rgba(255,110,150,0)}}
+.birthday-env.bd-unsealed .envelope{animation:bdcglowenv 1.8s ease-in-out infinite}
+@keyframes bdcglowenv{0%,100%{filter:drop-shadow(0 0 0 rgba(255,120,160,0))}50%{filter:drop-shadow(0 0 18px rgba(255,120,160,.8))}}
+@media (prefers-reduced-motion:reduce){.bd-count-n.pop,.bd-count-go,.birthday-env.bd-unsealed .envelope{animation:none}}
+.bd-count.curtain{transition:opacity .6s ease}
+.bd-count.curtain .bd-count-n{font-size:clamp(34px,9vw,68px);font-style:italic;font-weight:500}
+.bd-count.curtain .bd-count-pre{animation:bdcbreath 2.2s ease-in-out}
+@keyframes bdcbreath{0%{opacity:0;letter-spacing:.2em}40%{opacity:.9}100%{opacity:.85;letter-spacing:.04em}}
+/* midnight finale: more air, slower reveal, hearts rising */
+.bd-count.finale{gap:0}
+.bd-count-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bd-count-float{position:absolute;bottom:-40px;color:rgba(255,160,190,.55);text-shadow:0 0 12px rgba(255,110,150,.6);animation:bdcfloat linear infinite}
+@keyframes bdcfloat{0%{transform:translateY(0) rotate(-8deg);opacity:0}12%{opacity:.9}100%{transform:translateY(-115vh) rotate(14deg);opacity:0}}
+.bd-count.finale > :not(.bd-count-sky){position:relative}
+.bd-count.finale .bd-count-pre{margin-bottom:26px;animation:bdcrise 1.4s ease both}
+.bd-count.finale .bd-count-n{margin:0 0 22px;line-height:1.15;max-width:14ch;animation:bdcrise 1.6s ease .5s both}
+.bd-count.finale .bd-count-sub{margin:0 0 44px;font-size:clamp(15px,4.2vw,20px);font-style:italic;color:#f6cdd9;opacity:.9;animation:bdcrise 1.6s ease 1.3s both}
+.bd-count.finale .bd-count-go{animation:bdcrise 1.2s ease both,bdcglow 1.8s ease-in-out 1.2s infinite}
+.bd-count-heart{display:inline-block;color:#ff8fb0;animation:bdcbeat 1.4s ease-in-out infinite}
+@keyframes bdcbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.22)}30%{transform:scale(1)}45%{transform:scale(1.14)}}
+@keyframes bdcrise{from{opacity:0;transform:translateY(16px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.bd-count-sub{margin:0}
+@media (prefers-reduced-motion:reduce){.bd-count.finale *{animation:none!important}}
+/* after the curtain: her envelope waits, glowing, with an arrow */
+.birthday-env{position:relative}
+.bd-tap-arrow{position:absolute;left:50%;top:-14px;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:3;
+  color:#a3173f;animation:bdtapbob 1.3s ease-in-out infinite}
+.bd-tap-txt{font-family:var(--display);font-style:italic;font-weight:600;font-size:clamp(16px,4.2vw,20px);white-space:nowrap;color:#fff;background:linear-gradient(135deg,#d23a68,#9c1238);padding:7px 18px;border-radius:999px;border:2px solid #fff;box-shadow:0 4px 16px rgba(156,18,56,.45);opacity:1}
+.bd-tap-ar{font-size:34px;font-weight:700;line-height:1;color:#c2204f;-webkit-text-stroke:1px #fff;text-shadow:0 2px 6px rgba(156,18,56,.4)}
+@keyframes bdtapbob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,calc(-100% + 9px))}}
+@media (prefers-reduced-motion:reduce){.bd-tap-arrow{animation:none}}

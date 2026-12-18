@@ -36,28 +36,33 @@ function bdCleanup(){
   if($('bdAsk')) bdAskReset();
   if(window.__musicRestore) window.__musicRestore();
 }
-function bdPlayFile(path, next){
+function bdPlayFile(path, next, duck){
   if(!path){ if(next) next(); return null; }
   /* mark replaced clips as stopped: a paused clip whose play() was still pending rejects,
      and its done() would otherwise resume the background music over the new clip */
-  bdAudios.forEach(function(old){ if(old === bdDrumAudio) bdDrumAudio = null; old._stopped = true; try{ old.pause(); }catch(e){} });
+  bdAudios.forEach(function(old){ if(old === bdDrumAudio){ bdDrumAudio = null; if(window.__musicDuck) window.__musicDuck(false); } old._stopped = true; try{ old.pause(); }catch(e){} });
   bdAudios = [];
-  if(window.__musicPause) window.__musicPause();
+  if(duck && window.__musicDuck) window.__musicDuck(true); else if(window.__musicPause) window.__musicPause();
   var a = el('audio'), finished = false;
   a.src = path; a.preload = 'auto'; bdAudios.push(a);
-  function done(){ if(finished || a._stopped) return; finished = true; if(window.__musicResume) window.__musicResume(); if(next) next(); }
+  function done(){ if(finished || a._stopped) return; finished = true; if(duck && window.__musicDuck) window.__musicDuck(false); else if(window.__musicResume) window.__musicResume(); if(next) next(); }
   a.addEventListener('ended', done);
   a.addEventListener('error', done);
   try{ var p = a.play(); if(p && p.catch) p.catch(done); }
   catch(e){ done(); }
   return a;
 }
-function bdStopDrum(){
-  if(bdDrumAudio){ bdDrumAudio._stopped = true; try{ bdDrumAudio.pause(); }catch(e){} bdDrumAudio = null; }
+/* stopping the drum roll early (she scratched before it ended) must hand the birthday tune back,
+   because the clip's own 'ended' never fires once it is marked stopped */
+function bdStopDrum(keepQuiet){
+  if(bdDrumAudio){
+    bdDrumAudio._stopped = true; try{ bdDrumAudio.pause(); }catch(e){} bdDrumAudio = null;
+    if(!keepQuiet && window.__musicDuck) window.__musicDuck(false);
+  }
 }
 function bdDrum(next){
-  bdStopDrum();
-  bdDrumAudio = bdPlayFile(bdVal('Drumroll'), next);
+  bdStopDrum(true);
+  bdDrumAudio = bdPlayFile(bdVal('Drumroll'), next, true); /* tune keeps playing quietly under the drum roll */
 }
 function bdGiftBox(kind){
   var b = el('button','bd-giftbox'); b.type = 'button';
@@ -210,6 +215,7 @@ function bdSfx(kind){
     var base = [659.25, 783.99, 987.77, 1174.66][(Math.random()*4)|0];
     tone(base, t, 1.6, 'sine', .16); tone(base * 2, t, .9, 'sine', .04); return;
   }
+  if(kind === 'tick'){ tone(1046.5, t, .18, 'sine', .14); tone(523.25, t, .25, 'triangle', .05); return; }
   if(kind === 'bless'){ [392, 493.88, 587.33, 783.99].forEach(function(f, i){ tone(f, t + i*.18, 2.4, 'sine', .12); }); return; }
   if(kind === 'blow'){
     var len = ac.sampleRate * .7, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
@@ -284,6 +290,7 @@ function bdLoader(host){
 }
 /* type text into a node letter by letter; timers go through bdLater so bdGiftReset stops them */
 function bdTypeInto(node, text, cb, slow){
+  text = String(text).replace(/ (\S+)$/, '\u00a0$1'); /* keep the last word + emoji together so an emoji never wraps onto a line alone */
   var chars = Array.from(text), i = 0; node.textContent = '';
   if(reduce){ node.textContent = text; if(cb) bdLater(cb, 0); return; }
   (function next(){
@@ -382,10 +389,15 @@ function bdBack(){
 function bdSlides(){
   var p = (bdLetter.photos || []).filter(Boolean);
   return [
-    {id:bdLetter.bdCakePhoto || p[0] || null, clue:'Something sweet for you…', cap:'Your cake 🎂', text:'A vanilla cake, to keep our love pure and smooth 🤍'},
-    {id:bdLetter.bdFlowersPhoto || p[1] || null, clue:'Something that blooms…', cap:'Your flowers 🌹', text:'And a cake can’t come alone. Flowers for my queen 🌹👑'},
-    {id:bdLetter.bdSkirtPhoto || p[2] || null, clue:'Something you once asked for 😌', cap:'Your skirt ♡', text:bdLetter.bdSkirtText || 'You said you wanted to wear one. Aba your boo wants to see. Wear it for me 😜'},
-    {better:true, clue:'One more… the last one 😏', cap:'Better luck next year 😜', text:'Kina? Aajhai aaunchha jasto lagyo? Cake khayau, flowers payau, skirt payau, ani boyfriend pani free ma. Kati lobi vako budi ammai 🤣'}
+    /* slide 1: tonight's cupcake (cut together on call) beside tomorrow's real cake, when both photos are in */
+    (function(){ var cake = bdLetter.bdCakePhoto || p[0] || null, cup = bdLetter.bdCupcakePhoto || null;
+      var cz = bdLetter.bdCakeZoom || 'Next year, the first bite is from my hands. I hope this cake came out sweet, and as cute as I pictured it. Just like you 🎂 Now tell me… when can I expect you to be delivered to my place? 😏', uz = bdLetter.bdCupcakeZoom || 'Raati aba k garna sakinchha… yeslai nai hamro maya ko cake samjhera katamla. Tara aile hoina, hold it, ok? Call ma sangai 🧁 Ani wish garda… I am listening ♡';
+      return cup && cake ? {id:cup, id2:cake, lab1:'tonight, on call', lab2:'tomorrow, all yours', clue:'Something sweet for you…', cap:'Your cakes 🎂', zoom:uz, zoom2:cz, text:'Sorry I couldn’t feed you this myself, maya. Aaja lai cupcake, call ma sangai katamla 🧁 Bholi yo vanilla timro… ani I hope I get my vanilla somewhere else also 😏'}
+                         : {id:cake || cup, clue:'Something sweet for you…', cap:'Your cake 🎂', zoom:cake ? cz : uz, text:'Sorry I couldn’t feed you this myself, maya. Aaja lai cupcake, call ma sangai katamla 🧁 Bholi yo vanilla timro… ani I hope I get my vanilla somewhere else also 😏'}; })(),
+    {id:bdLetter.bdFlowersPhoto || p[1] || null, clue:'Something that blooms…', cap:'Your flowers 💐', zoom:bdLetter.bdFlowersZoom || 'Flowers yei aaunchha ki arkai, I don’t know… maile pink sanga mix garera magako, cake ra box sanga match hos bhanera. Pink, because that is the colour you turn when I tease you 🌸', text:'And a cake can’t come alone. Flowers for my queen 💐👑'},
+    /* slide 3 is a set: skirt + matching woolen sweater, shown side by side */
+    {id:bdLetter.bdSkirtPhoto || p[2] || bdLetter.bdSweaterPhoto || null, id2:(bdLetter.bdSkirtPhoto || p[2]) ? (bdLetter.bdSweaterPhoto || null) : null, lab1:'the skirt you wanted', lab2:'so you stay warm in it', clue:'Something you once asked for 😌', cap:'Your set ♡', zoom:bdLetter.bdSkirtZoom || 'Story time: k diun, k chaiyo hola… sochdai sochdai harin bhaye ni. Lah aba yesto kura dinchhu jun timilai ramro lagos. K lagla ta? Kapda ma lagbhag sabai try garisakeu… then I remembered, you wanted one proper skirt. There it is. Click a pic for me 📸', zoom2:bdLetter.bdSweaterZoom || 'Ofc only skirt? Ani mathi k, bra matra laune? Haha 😏 Aba jaado season ma k hola… ali jun nabhako cardigan, uff, chha ta timro hai, bhanera sweater khojeko. Hope this suits your taste 🤍 Ani yo sab timro haat ma aaye pachhi… you know the drill. Wear it for me, right? 😌', text:bdLetter.bdSkirtText || 'You said you wanted to wear a skirt. So here it is, with a woolen sweater to match, a full set for my kuchuri. Aba your boo wants to see. Wear it for me 😜'},
+    {better:true, clue:'One more… the last one 😏', cap:'Better luck next year 😜', text:'Kina? Ajhai chaiyo? Cake payau (aaja lai cupcake mai katam, hai 😌). Flowers pauchhau cake sangai. Skirt ra sweater payau, mero baby lai warm ra sexy banauna 😏. Ani boyfriend pani free ma. Kati lobi vako budi ammai 🤣'}
   ];
 }
 function bdRenderSlide(i){
@@ -395,9 +407,21 @@ function bdRenderSlide(i){
     card.appendChild(el('p','bd-better-text')); st.appendChild(card);
   }
   else if(s.id){ /* tap the photo to see it full screen; arrows move between the gift photos */
-    var gifts = bdSlides().slice(0, i + 1).filter(function(x){ return x.id && !x.better; }), gi = 0; /* only gifts she has opened, no spoilers */
-    gifts.forEach(function(x, k){ if(x.id === s.id) gi = k; });
-    st.appendChild(makeZoomable(frame(s.id, '4/3', s.cap), gifts.map(function(x){ return {id:x.id, caption:x.text || x.cap || ''}; }), gi));
+    var items = [], gi = 0; /* only gifts she has opened, no spoilers */
+    bdSlides().slice(0, i + 1).forEach(function(x){
+      if(!x.id || x.better) return;
+      if(x.id === s.id) gi = items.length;
+      items.push({id:x.id, caption:x.zoom || x.text || x.cap || '', bdType:true});
+      if(x.id2) items.push({id:x.id2, caption:x.zoom2 || '', bdType:true});
+    });
+    if(s.id2){
+      var set = el('div','bd-set');
+      var f1 = frame(s.id, '3/4', s.lab1 || ''), f2 = frame(s.id2, '3/4', s.lab2 || '');
+      f1.appendChild(el('span','bd-pol-label',s.lab1 || '')); f2.appendChild(el('span','bd-pol-label',s.lab2 || ''));
+      set.appendChild(makeZoomable(f1, items, gi)); set.appendChild(makeZoomable(f2, items, gi + 1));
+      st.appendChild(set);
+    }
+    else st.appendChild(makeZoomable(frame(s.id, '4/3', s.cap), items, gi));
   }
   else {
     var ph = el('div','bd-ph'), art = el('div','bd-ph-art');
@@ -410,15 +434,36 @@ function bdRenderSlide(i){
   if(!reduce && st.animate) st.animate([{opacity:.25,transform:'translateX(18px)'},{opacity:1,transform:'none'}], {duration:450,easing:'ease-out'});
   bdShow('bdPop', false); bdShow('bdFinal', false); bdShow('bdReplay', false);
 }
+/* once every gift has been opened, small arrows let her flip back and forth through them */
+var bdAllSeen = false, bdMaxSeen = -1, bdCelebAuto = null;
+function bdSlideNav(){
+  var st = $('bdStage'), old = st.querySelector('.bd-slide-nav'); if(old) old.remove();
+  if(!bdAllSeen) return;
+  var nav = el('div','bd-slide-nav'), prev = el('button','bd-nav-btn','‹'), next = el('button','bd-nav-btn','›');
+  prev.type = next.type = 'button'; prev.setAttribute('aria-label','Previous gift'); next.setAttribute('aria-label','Next gift');
+  prev.disabled = bdSlide <= 0; next.disabled = bdSlide >= 3;
+  prev.addEventListener('click', function(e){ e.stopPropagation(); bdGo(bdSlide - 1); });
+  next.addEventListener('click', function(e){ e.stopPropagation(); bdGo(bdSlide + 1); });
+  nav.appendChild(prev);
+  if(true){ /* once every gift is open, every card carries her own way into the celebration, since flipping back cancels the automatic start */
+    var go = el('button','btn bd-celeb-go','Celebrate ♡'); go.type = 'button';
+    go.addEventListener('click', function(e){ e.stopPropagation(); if(bdCelebAuto){ clearTimeout(bdCelebAuto); bdCelebAuto = null; } bdFinishCelebration(); });
+    nav.appendChild(go);
+  }
+  nav.appendChild(next); st.appendChild(nav);
+}
 function bdStageSlide(i, scratch){
-  bdSlide = i; bdRenderSlide(i);
+  bdSlide = i; if(!scratch) bdMaxSeen = Math.max(bdMaxSeen, i); bdRenderSlide(i);
+  if(!scratch && bdSlides()[i].better) bdAllSeen = true;
+  bdSlideNav();
   if(!scratch){ var cn = $('bdStage').querySelector('.bd-slide-cap'); if(cn) cn.textContent = bdSlides()[i].text; }
   if(!scratch && bdSlides()[i].better){ var sb = $('bdStage').querySelector('.bd-better'), tb = $('bdStage').querySelector('.bd-better-text'); sb.classList.add('slam'); tb.textContent = bdSlides()[i].text; }
   if(scratch){
     bdScratch($('bdStage'), bdSlides()[i].clue, function(){
-      bdStopDrum();
+      bdStopDrum(); bdMaxSeen = Math.max(bdMaxSeen, i);
       var capEl = $('bdStage').querySelector('.bd-slide-cap'); if(capEl){ capEl.classList.add('typing'); bdTypeInto(capEl, bdSlides()[i].text, function(){ capEl.classList.remove('typing'); }, true); }
       if(bdSlides()[i].better){
+        bdPageFullscreen(true); /* still inside her scratch gesture, so the browser allows it; the stamp and celebration play full screen */
         /* the tease types itself out line by line after the reveal, then the celebration begins */
         var bst = $('bdStage'), bt = bst.querySelector('.bd-better-text'), stamp = bst.querySelector('.bd-better');
         /* a beat of silence, then the verdict slams down like a stamp */
@@ -430,7 +475,7 @@ function bdStageSlide(i, scratch){
             dot.style.width = dot.style.height = (4 + Math.random()*7) + 'px'; stamp.parentNode.appendChild(dot);
           }
           bdLater(function(){ bt.classList.add('typing');
-        bdTypeInto(bt, bdSlides()[i].text.replace(/\? /g, '?\n').replace(/, ani /, ',\nani ').replace(/\. /g, '.\n'), function(){ bt.classList.remove('typing'); bdLater(bdFinishCelebration, 3500); }, true);
+        bdTypeInto(bt, bdSlides()[i].text.replace(/\? /g, '?\n').replace(/, ani /, ',\nani ').replace(/\. /g, '.\n'), function(){ bt.classList.remove('typing'); bdAllSeen = true; bdSlideNav(); bdCelebAuto = setTimeout(function(){ bdCelebAuto = null; if(bdSlide === 3) bdFinishCelebration(); }, 3500); }, true);
           }, 1100);
         }, 700);
       }
@@ -439,11 +484,12 @@ function bdStageSlide(i, scratch){
   }
 }
 function bdGo(i){
+  if(bdCelebAuto){ clearTimeout(bdCelebAuto); bdCelebAuto = null; } /* she is browsing her gifts: don't pull her into the celebration */
   if(i < 0 || i > 3 || bdScratchActive || $('bdStage').querySelector('.bd-scratch')) return;
-  bdStageSlide(i, i > bdSlide);
+  bdStageSlide(i, i > bdMaxSeen); /* slides she already opened come back without the scratch cover */
 }
 function bdFinalGift(btn){
-  btn.remove(); bdGiftReset(); bdShow('bdLetterView', false); bdShow('bdGiftView', true);
+  btn.remove(); bdGiftReset(); bdAllSeen = false; bdMaxSeen = -1; bdShow('bdLetterView', false); bdShow('bdGiftView', true);
   bdShow('bdPop', false); bdShow('bdFinal', false); bdShow('bdReplay', false);
   var st = $('bdStage'); st.textContent = '';
   var L = bdLoader(st), run = bdRun;
@@ -479,13 +525,17 @@ function bdFloatHearts(){
   }, 260);
 }
 function bdReturnToLetters(){
+  bdPageFullscreen(false);
   var c = $('bdCelebrate'), v = $('bdVideo');
   c.hidden = true; c.setAttribute('aria-hidden','true'); c.classList.remove('film','bd-dusk');
   bdQuoteStop(); $('bdQuote').textContent = ''; bdShowCelebrateClose(false); bdBalloonStop(); bdShowHint('');
+  bdReplayBtn(false); if($('bdVideoClose')) $('bdVideoClose').hidden = true; if($('bdStay')) $('bdStay').hidden = true;
   var oldCandles = $('bdCandles'); if(oldCandles) oldCandles.remove();
   $('bdCelebrateTitle').hidden = false;
   try{ v.pause(); }catch(e){} v.hidden = true; v.removeAttribute('src'); v.onended = v.onerror = v.ontimeupdate = null;
   bdAskReset(); $('bdAsk').hidden = true; bdAsked = true;
+  /* her songs and the voice note end with the celebration; they must not follow her back to the letters */
+  bdAudios.forEach(function(a){ a._stopped = true; try{ a.pause(); }catch(e){} }); bdAudios = [];
   $('bdBalloons').textContent = ''; $('bdPetals').textContent = '';
   if(bdCelebrateTimer){ clearTimeout(bdCelebrateTimer); bdCelebrateTimer = null; }
   if(window.__musicResume) window.__musicResume();
@@ -534,6 +584,7 @@ function bdParty(){
   var c = $('bdCelebrate'), box = $('bdBalloons');
   c.classList.remove('film'); $('bdCelebrateTitle').hidden = false;
   c.classList.add('bd-dusk'); /* evening sky so the lanterns glow */
+  bdReplayBtn(!!bdVal('VideoFile'));
   box.textContent = ''; bdNoteIdx = 0; bdBalloonStop();
   for(var k=0;k<5;k++) setTimeout(bdSpawnBalloon, k * 700);
   if(!reduce) bdBalloonTimer = setInterval(bdSpawnBalloon, 2200);
@@ -584,11 +635,52 @@ function bdConfetti(){
     box.appendChild(p); (function(n){ setTimeout(function(){ n.remove(); }, 12000); })(p);
   }
 }
+/* before she leaves the celebration: a soft 'stay a little longer?' card */
+function bdStayAsk(){
+  var w = $('bdStay');
+  if(!w){
+    w = el('div','bd-stay'); w.id = 'bdStay';
+    var card = el('div','bd-stay-card');
+    card.appendChild(el('p','bd-stay-q','Leaving already?'));
+    card.appendChild(el('p','bd-stay-sub','Stay a little longer with me, kuchuri ♡'));
+    var row = el('div','bd-stay-row'), stay = el('button','btn bd-stay-yes','Stay ♡'), go = el('button','btn ghost bd-stay-go','Go back to letters');
+    stay.type = go.type = 'button';
+    stay.addEventListener('click', function(e){ e.stopPropagation(); w.hidden = true; bdSfx('chime'); });
+    go.addEventListener('click', function(e){ e.stopPropagation(); w.hidden = true; bdReturnToLetters(); });
+    row.appendChild(stay); row.appendChild(go); card.appendChild(row); w.appendChild(card);
+    w.addEventListener('click', function(e){ e.stopPropagation(); if(e.target === w) w.hidden = true; });
+    $('bdCelebrate').appendChild(w);
+  }
+  w.hidden = false;
+}
+/* after the video: a small corner button to watch it again (no question popup the second time) */
+function bdReplayBtn(on){
+  var b = $('bdVideoAgain');
+  if(!b){
+    b = el('button','bd-video-again','🔁 Watch again'); b.id = 'bdVideoAgain'; b.type = 'button';
+    b.addEventListener('click', function(e){ e.stopPropagation(); bdReplayVideo(); });
+    $('bdCelebrate').appendChild(b);
+  }
+  b.hidden = !on;
+}
+function bdReplayVideo(){
+  var c = $('bdCelebrate'), v = $('bdVideo'), vfile = bdVal('VideoFile'); if(!vfile) return;
+  bdAudios.forEach(function(a){ try{ a.pause(); }catch(e){} });
+  bdReplayBtn(false); bdAsked = true; c.classList.add('film');
+  var x = $('bdVideoClose');
+  if(!x){ x = el('button','bd-video-again bd-video-x','✕ Close video'); x.id = 'bdVideoClose'; x.type = 'button'; c.appendChild(x); }
+  function back(){ bdExitFullscreen(); try{ v.pause(); }catch(e){} v.hidden = true; v.removeAttribute('src'); v.onended = v.onerror = v.ontimeupdate = null; c.classList.remove('film'); x.hidden = true; bdReplayBtn(true); }
+  x.onclick = function(e){ e.stopPropagation(); back(); }; x.hidden = false;
+  v.ontimeupdate = null; v.setAttribute('data-media', vfile); v.src = photoUrl(vfile);
+  if(window.__mediaLoad) window.__mediaLoad(v, vfile);
+  v.hidden = false; v.controls = true; v.onended = back; v.onerror = back;
+  try{ var p = v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+}
 function bdShowCelebrateClose(on){
   var b = $('bdCelebrateClose');
   if(!b){
     b = el('button','btn bd-c-close','Back to our letters ♡'); b.id = 'bdCelebrateClose'; b.type = 'button';
-    b.addEventListener('click', function(e){ e.stopPropagation(); bdReturnToLetters(); });
+    b.addEventListener('click', function(e){ e.stopPropagation(); bdStayAsk(); });
     $('bdScene').appendChild(b);
   }
   b.hidden = !on;
@@ -855,12 +947,23 @@ function bdTypeQuote(done){
     bdQuoteTimer = setTimeout(step, ch === '\n' ? 520 : (ch === ',' || ch === ';' ? 200 : 48 + Math.random()*26));
   })();
 }
+/* the celebration takes over the whole screen where the browser allows it (Android, desktop); iPhone Safari keeps its normal view */
+function bdPageFullscreen(on){
+  var d = document, r = d.documentElement;
+  try{
+    if(on){ if(!d.fullscreenElement && !d.webkitFullscreenElement){ var p = r.requestFullscreen ? r.requestFullscreen({navigationUI:'hide'}) : (r.webkitRequestFullscreen ? r.webkitRequestFullscreen() : null); if(p && p.catch) p.catch(function(){}); } }
+    else if(d.fullscreenElement === r && d.exitFullscreen){ var q = d.exitFullscreen(); if(q && q.catch) q.catch(function(){}); }
+    else if(d.webkitFullscreenElement === r && d.webkitExitFullscreen) d.webkitExitFullscreen();
+  }catch(e){}
+}
 function bdFinishCelebration(){
+  bdPageFullscreen(true);
   closeModal('birthdayModal');
   var c = $('bdCelebrate'), v = $('bdVideo');
   $('bdBalloons').textContent = ''; c.hidden = false; c.setAttribute('aria-hidden','false'); c.classList.remove('bd-dusk');
   bdQuoteStop(); $('bdQuote').textContent = ''; bdShowCelebrateClose(false); bdBalloonStop(); bdShowHint('');
   var oldCandles = $('bdCandles'); if(oldCandles) oldCandles.remove();
+  bdReplayBtn(false); if($('bdVideoClose')) $('bdVideoClose').hidden = true; if($('bdStay')) $('bdStay').hidden = true;
   bdRomance();
   var vfile = bdVal('VideoFile');
   if(!vfile){ bdParty(); return; }
@@ -882,8 +985,9 @@ function bdFinishCelebration(){
 function bdExitFullscreen(){
   var v = $('bdVideo');
   try{
-    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
-    else if(document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+    /* only leave full screen if the video itself is full screen; the whole-page full screen of the celebration stays */
+    if(document.fullscreenElement === v && document.exitFullscreen) document.exitFullscreen();
+    else if(document.webkitFullscreenElement === v && document.webkitExitFullscreen) document.webkitExitFullscreen();
     if(v && v.webkitDisplayingFullscreen && v.webkitExitFullscreen) v.webkitExitFullscreen();
   }catch(e){}
 }
@@ -942,21 +1046,102 @@ $('bdSkip').addEventListener('click', bdSkip);
 $('bdBack').addEventListener('click', bdBack);
 $('bdReplay').addEventListener('click', function(){
   bdAudios.forEach(function(a){ a._stopped = true; try{ a.pause(); }catch(e){} }); bdAudios = [];
-  bdShow('bdFinal', false); bdShow('bdReplay', false); bdSlide = 0; bdStageSlide(0, true);
+  bdShow('bdFinal', false); bdShow('bdReplay', false); bdSlide = 0; bdAllSeen = false; bdMaxSeen = -1; bdStageSlide(0, true);
 });
-var bdSwipeX = null;
+var bdSwipeX = null, bdSwipeOnPhoto = false;
 $('bdStage').addEventListener('pointerdown', function(e){
   if(bdScratchActive || $('bdStage').querySelector('.bd-scratch,.bd-chase,.bd-load')) return;
-  bdSwipeX = e.clientX;
+  bdSwipeX = e.clientX; bdSwipeOnPhoto = !!(e.target.closest && e.target.closest('.zoomable,.bd-slide-nav'));
 });
 function bdSwipeEnd(e){
   if(bdSwipeX === null) return;
   var dx = e.clientX - bdSwipeX; bdSwipeX = null;
   if(dx < -25 && bdSlide < 3) bdGo(bdSlide+1);
   else if(dx > 25 && bdSlide > 0) bdGo(bdSlide-1);
-  else if(Math.abs(dx) <= 25 && Date.now() > bdIgnoreTapUntil && bdSlide < 3) bdGo(bdSlide+1);
+  else if(Math.abs(dx) <= 25 && !bdSwipeOnPhoto && Date.now() > bdIgnoreTapUntil && bdSlide < 3) bdGo(bdSlide+1); /* a tap on a photo opens it full screen instead */
 }
 window.addEventListener('pointerup', bdSwipeEnd);
 window.addEventListener('pointercancel', function(){ bdSwipeX = null; });
 $('bdYes').addEventListener('click', bdYesClick);
 $('bdNo').addEventListener('click', bdNoClick);
+/* gift photos in the full-screen viewer: their story types itself out instead of appearing at once */
+(function(){
+  if(typeof showPhoto !== 'function') return;
+  var base = showPhoto, timer = null;
+  showPhoto = function(i){
+    base(i);
+    clearTimeout(timer); var cap = $('phCap'), it = phItems[phIdx]; cap.classList.remove('typing');
+    if(!it || !it.bdType || !it.caption || reduce) return;
+    var chars = Array.from(it.caption), k = 0; cap.textContent = ''; cap.classList.add('typing');
+    (function step(){
+      if(k >= chars.length || phItems[phIdx] !== it){ cap.classList.remove('typing'); return; }
+      var ch = chars[k++]; cap.textContent += ch;
+      timer = setTimeout(step, /[?.,!…]/.test(ch) ? 240 : 55 + Math.random()*30);
+    })();
+  };
+})();
+/* midnight unlock: if she is on the site as the birthday letter's lock runs out, the last 10 seconds count down
+   full screen, then the envelope opens itself up for her. Arriving after midnight skips all of this. */
+(function(){
+  var armed = false, shown = false, last = -1, box = null;
+  function bdLetterFor(){ return (S.letters || []).filter(function(l){ return l.birthday && l.unlockAt; })[0]; }
+  function build(){
+    box = el('div','bd-count'); box.id = 'bdCount';
+    box.appendChild(el('p','bd-count-pre','Almost your day, coco…'));
+    var n = el('div','bd-count-n'); n.id = 'bdCountN'; box.appendChild(n);
+    var sub = el('p','bd-count-sub','Twenty-six looks beautiful on you.'); sub.id = 'bdCountSub'; sub.hidden = true; box.appendChild(sub);
+    var go = el('button','btn bd-count-go','Let’s open the letter, my love ♡'); go.id = 'bdCountGo'; go.type = 'button'; go.hidden = true;
+    go.addEventListener('click', function(e){ e.stopPropagation(); openNow(); });
+    box.appendChild(go);
+    document.body.appendChild(box);
+  }
+  function openNow(){
+    var l = bdLetterFor(); if(!l) return;
+    /* a breath, then the curtain lifts on her envelope, glowing, with an arrow: she opens it herself */
+    if(typeof renderLetters === 'function') renderLetters();
+    var card = document.querySelector('#envGrid .birthday-env');
+    if(card && card.scrollIntoView) card.scrollIntoView({behavior:'auto', block:'center'});
+    if(card){
+      card.classList.add('bd-unsealed');
+      var tip = el('span','bd-tap-arrow'); tip.appendChild(el('span','bd-tap-txt','Open it, my love')); tip.appendChild(el('span','bd-tap-ar','↓'));
+      card.appendChild(tip);
+      card.addEventListener('click', function(){ tip.remove(); card.classList.remove('bd-unsealed'); }, {once:true, capture:true});
+    }
+    if(box){
+      $('bdCountGo').hidden = true; bdSfx('thud');
+      $('bdCountSub').hidden = true; box.classList.remove('finale');
+      box.querySelector('.bd-count-pre').textContent = 'Close your eyes for a second…';
+      var num = $('bdCountN'); num.textContent = 'Now, my love. Open them ♡'; num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop');
+      box.classList.add('curtain');
+      setTimeout(function(){ box.classList.remove('in'); bdSfx('chime'); }, reduce ? 300 : 2300);
+      setTimeout(function(){ box.hidden = true; box.classList.remove('curtain'); }, reduce ? 800 : 2900);
+    }
+  }
+  setInterval(function(){
+    var l = bdLetterFor(); if(!l || shown) return;
+    var rem = l.unlockAt - Date.now();
+    if(rem > 0) armed = true;
+    if(!armed) return;
+    if(rem > 10500 || document.hidden) return;
+    if(!box) build();
+    if(box.hidden !== false || !box.classList.contains('in')){ if(window.__musicPause) window.__musicPause(); } /* the room goes quiet for the last seconds */
+    box.hidden = false; box.classList.add('in');
+    var sec = Math.ceil(rem / 1000), num = $('bdCountN');
+    if(rem > 0){
+      if(sec !== last){ last = sec; num.textContent = sec; num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); bdSfx('tick'); }
+      return;
+    }
+    shown = true;
+    num.textContent = ''; num.classList.remove('pop'); num.classList.add('done');
+    num.appendChild(document.createTextNode('Happy birthday, my love ')); num.appendChild(el('span','bd-count-heart','♡'));
+    box.querySelector('.bd-count-pre').textContent = 'It’s time, coco… the day has come. All the waiting is over.';
+    $('bdCountSub').hidden = false; box.classList.add('finale'); bdSfx('bless');
+    /* hearts drift up behind the words */
+    if(!reduce){ var sky = el('div','bd-count-sky'); box.insertBefore(sky, box.firstChild);
+      for(var k = 0; k < 26; k++){ var h = el('span','bd-count-float', k % 3 ? '♡' : '❤'); h.style.left = (Math.random()*100) + '%';
+        h.style.fontSize = (12 + Math.random()*22) + 'px'; h.style.animationDuration = (7 + Math.random()*6) + 's'; h.style.animationDelay = (Math.random()*6) + 's'; sky.appendChild(h); } }
+    setTimeout(function(){ $('bdCountGo').hidden = false; }, reduce ? 0 : 2600);
+    if(typeof renderLetters === 'function') renderLetters();
+    var card = document.querySelector('#envGrid .birthday-env'); if(card) card.classList.add('bd-unsealed');
+  }, 200);
+})();
