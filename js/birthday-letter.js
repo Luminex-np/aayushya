@@ -1039,7 +1039,11 @@ function openBirthday(l, env){
   /* the video is big and, on the published site, encrypted: start fetching it while she reads */
   if(window.__mediaPrefetch && bdVal('VideoFile')) window.__mediaPrefetch(bdVal('VideoFile'));
   if(!$('birthdayModal').classList.contains('open')) openModal('birthdayModal','bdClose', bdCleanup);
-  setTimeout(function(){ $('bdPaper').classList.add('opened'); bdType(); }, reduce ? 0 : 1100);
+  /* a letter that was sealed keeps its words in sealed/<id>; the published (read-only) site never copies them back, so read them from there */
+  var t0 = Date.now(), ready = (!String(l.body || '').trim() && typeof DB !== 'undefined' && DB && DB.doc)
+    ? DB.doc('sealed/' + l.id).get().then(function(s){ if(s && s.exists && s.data().body) l.body = s.data().body; }).catch(function(){})
+    : Promise.resolve();
+  ready.then(function(){ setTimeout(function(){ $('bdPaper').classList.add('opened'); bdType(); }, Math.max(0, (reduce ? 0 : 1100) - (Date.now() - t0))); });
 }
 $('bdClose').addEventListener('click', function(){ closeModal('birthdayModal'); });
 $('bdSkip').addEventListener('click', bdSkip);
